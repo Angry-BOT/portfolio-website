@@ -1,3 +1,4 @@
+import "lenis/dist/lenis.css";
 import "./portfolio.css";
 import { initializeTheme } from "./theme-preference";
 

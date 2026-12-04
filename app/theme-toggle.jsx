@@ -1,13 +1,36 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import gsap from "gsap";
 import { darkThemeQuery, readThemePreference, themeStorageKey } from "./theme-preference";
+
+function prepareReveal(root, button) {
+  const bounds = button.getBoundingClientRect();
+  const x = bounds.left + bounds.width / 2;
+  const y = bounds.top + bounds.height / 2;
+  const width = root.clientWidth;
+  const height = root.clientHeight;
+  const feather = Math.min(148, Math.max(72, Math.min(width, height) * .16));
+  const reach = Math.hypot(Math.max(x, width - x), Math.max(y, height - y)) + feather;
+
+  root.style.setProperty("--ind-theme-x", x + "px");
+  root.style.setProperty("--ind-theme-y", y + "px");
+  root.style.setProperty("--ind-theme-feather", feather + "px");
+  root.style.setProperty("--ind-theme-reach", reach + "px");
+  root.dataset.themeReveal = "";
+}
+
+function clearReveal(root) {
+  delete root.dataset.themeReveal;
+  ["x", "y", "feather", "reach"].forEach(property => root.style.removeProperty("--ind-theme-" + property));
+}
 
 export default function ThemeToggle() {
   const glyph = useRef(null);
   const override = useRef(null);
   const animation = useRef(null);
+  const transition = useRef(null);
   const [dark, setDark] = useState(false);
 
   function applyTheme(mode) {
@@ -15,10 +38,20 @@ export default function ThemeToggle() {
     setDark(mode === "dark");
   }
 
+  function stopReveal() {
+    if (!transition.current) return;
+    transition.current.skipTransition();
+    transition.current = null;
+    clearReveal(document.documentElement);
+  }
+
   useEffect(() => {
     const system = matchMedia(darkThemeQuery);
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    const syncSystem = () => applyTheme(override.current ?? (system.matches ? "dark" : "light"));
+    const syncSystem = () => {
+      stopReveal();
+      applyTheme(override.current ?? (system.matches ? "dark" : "light"));
+    };
     const syncStorage = event => {
       if (event.key !== themeStorageKey && event.key !== null) return;
       override.current = readThemePreference();
@@ -33,32 +66,64 @@ export default function ThemeToggle() {
     syncSystem();
     system.addEventListener("change", syncSystem);
     window.addEventListener("storage", syncStorage);
-    reducedMotion.addEventListener("change", stopAnimation);
+    const syncMotion = () => {
+      if (!reducedMotion.matches) return;
+      stopAnimation();
+      syncSystem();
+    };
+    reducedMotion.addEventListener("change", syncMotion);
     return () => {
       system.removeEventListener("change", syncSystem);
       window.removeEventListener("storage", syncStorage);
-      reducedMotion.removeEventListener("change", stopAnimation);
+      reducedMotion.removeEventListener("change", syncMotion);
       stopAnimation();
+      stopReveal();
     };
   }, []);
 
-  function toggleTheme() {
-    const mode = document.documentElement.dataset.portfolioTheme === "dark" ? "light" : "dark";
+  function toggleTheme(event) {
+    const root = document.documentElement;
+    const mode = (override.current ?? root.dataset.portfolioTheme) === "dark" ? "light" : "dark";
     override.current = mode;
-    applyTheme(mode);
+    stopReveal();
     try {
       localStorage.setItem(themeStorageKey, mode);
     } catch {
       // Theme switching also works when browser storage is unavailable.
     }
     animation.current?.revert();
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    animation.current = null;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const animateGlyph = () => {
+      if (reduced) return;
+      animation.current = gsap.fromTo(glyph.current, {
+        rotate: mode === "dark" ? -48 : 48, scale: .72, opacity: .52,
+      }, {
+        rotate: 0, scale: 1, opacity: 1, duration: .40, ease: "back.out(1.4)", clearProps: "transform,opacity",
+      });
+    };
 
-    animation.current = gsap.fromTo(glyph.current, {
-      rotate: mode === "dark" ? -65 : 65, scale: .58, opacity: .38,
-    }, {
-      rotate: 0, scale: 1, opacity: 1, duration: .44, ease: "back.out(1.6)", clearProps: "transform,opacity",
+    if (reduced || typeof document.startViewTransition !== "function" ||
+        typeof CSS.registerProperty !== "function" || root.dataset.portfolioTheme === mode) {
+      applyTheme(mode);
+      animateGlyph();
+      return;
+    }
+
+    prepareReveal(root, event.currentTarget);
+    const reveal = document.startViewTransition(() => {
+      if (transition.current === reveal) flushSync(() => applyTheme(mode));
     });
+    transition.current = reveal;
+    reveal.ready.then(() => {
+      if (transition.current === reveal) animateGlyph();
+    }, () => {});
+    const cleanup = () => {
+      if (transition.current !== reveal) return;
+      transition.current = null;
+      clearReveal(root);
+    };
+    reveal.finished.then(cleanup, cleanup);
   }
 
   return (

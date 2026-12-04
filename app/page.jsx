@@ -29,8 +29,9 @@ function Header() {
           <a href="#ind-about">About</a>
           <a href="#ind-contact">Contact</a>
         </div>
-        <a className="ind-quick-contact" href="#ind-contact" inert><img src="/portfolio/shailesh-das-185966a.jpg" alt="" />{"Let’s talk "}<span aria-hidden="true">↗</span></a>
+        <a className="ind-quick-contact" href="#ind-contact" data-cursor-magnet inert><img src="/portfolio/shailesh-das-185966a.jpg" alt="" />{"Let’s talk "}<span aria-hidden="true">↗</span></a>
         <ThemeToggle />
+        <span className="ind-scroll-progress" aria-hidden="true" />
       </nav>
       <div className="ind-utility">
         <p><span>Hyderabad</span><HyderabadTime /></p>
@@ -40,9 +41,24 @@ function Header() {
   );
 }
 
+function DecodeLabel({ as: Tag = "p", children, ...props }) {
+  return (
+    <Tag {...props}>
+      <span className="ind-decode-label">
+        <span className="ind-decode-original">{children}</span>
+        <span className="ind-decode-visual" data-decode-label aria-hidden="true">{children}</span>
+      </span>
+    </Tag>
+  );
+}
+
 function Hero() {
   return (
     <section className="ind-hero ind-shell" aria-labelledby="ind-title">
+      <div className="ind-hero-objects" aria-hidden="true">
+        <span className="ind-hero-object ind-hero-object-code"><img src="/portfolio/glass-braces.webp" alt="" width="384" height="384" /></span>
+        <span className="ind-hero-object ind-hero-object-pulse"><img src="/portfolio/glass-pulse.webp" alt="" width="384" height="384" /></span>
+      </div>
       <div className="ind-profile">
         <button type="button" className="ind-profile-trigger" aria-label="Shailesh Das, profile links" aria-expanded="false" aria-controls="ind-profile-links">
           <img className="ind-portrait" src="/portfolio/shailesh-das-185966a.jpg" width="152" height="176" alt="" />
@@ -57,40 +73,52 @@ function Hero() {
           ))}
         </div>
       </div>
-      <p className="ind-label ind-intro">SOFTWARE ENGINEER · HYDERABAD</p>
+      <DecodeLabel className="ind-label ind-intro">SOFTWARE ENGINEER · HYDERABAD</DecodeLabel>
       <h1 id="ind-title" aria-label="Software for real workflows."><span className="ind-line" aria-hidden="true"><b><span className="ind-word"><span className="ind-letter"><span className="ind-glyph">S</span></span><span className="ind-letter"><span className="ind-glyph">o</span></span><span className="ind-letter"><span className="ind-glyph">f</span></span><span className="ind-letter"><span className="ind-glyph">t</span></span><span className="ind-letter"><span className="ind-glyph">w</span></span><span className="ind-letter"><span className="ind-glyph">a</span></span><span className="ind-letter"><span className="ind-glyph">r</span></span><span className="ind-letter"><span className="ind-glyph">e</span></span></span>{" "}<span className="ind-word"><span className="ind-letter"><span className="ind-glyph">f</span></span><span className="ind-letter"><span className="ind-glyph">o</span></span><span className="ind-letter"><span className="ind-glyph">r</span></span></span></b></span><span className="ind-line" aria-hidden="true"><em><span className="ind-word"><span className="ind-letter"><span className="ind-glyph">r</span></span><span className="ind-letter"><span className="ind-glyph">e</span></span><span className="ind-letter"><span className="ind-glyph">a</span></span><span className="ind-letter"><span className="ind-glyph">l</span></span></span>{" "}<span className="ind-word"><span className="ind-letter"><span className="ind-glyph">w</span></span><span className="ind-letter"><span className="ind-glyph">o</span></span><span className="ind-letter"><span className="ind-glyph">r</span></span><span className="ind-letter"><span className="ind-glyph">k</span></span><span className="ind-letter"><span className="ind-glyph">f</span></span><span className="ind-letter"><span className="ind-glyph">l</span></span><span className="ind-letter"><span className="ind-glyph">o</span></span><span className="ind-letter"><span className="ind-glyph">w</span></span><span className="ind-letter"><span className="ind-glyph">s</span></span><span className="ind-letter"><span className="ind-glyph">.</span></span></span></em></span></h1>
-      <p className="ind-summary">I build products and AI agents. At TMUS Global Solutions, I led development of an agent that helps teams find bugs after a release.</p>
-      <a className="ind-hero-action" href="#ind-project-index">Explore my work <span aria-hidden="true">↗</span></a>
+      <p className="ind-summary">I’m Shailesh, a software engineer in Hyderabad. I build products and AI agents that help people see what went wrong and decide what to do next.</p>
+      <a className="ind-hero-action" href="#ind-project-index" data-cursor-magnet>Explore my work <span aria-hidden="true">↗</span></a>
     </section>
+  );
+}
+
+function EmployerLogo({ src }) {
+  return (
+    <span className="ind-employer-mark" aria-hidden="true">
+      <span className="ind-employer-logo">
+        <img className="ind-employer-logo-base" src={src} alt="" />
+        <img className="ind-employer-logo-brand" src={src} alt="" />
+      </span>
+    </span>
   );
 }
 
 function Experience() {
   return (
-    <section className="ind-shell ind-companies" id="experience" aria-labelledby="ind-companies">
-      <h2 id="ind-companies" className="ind-label">Companies I’ve worked with</h2>
+    <section className="ind-shell ind-companies" id="experience" tabIndex={-1} aria-labelledby="ind-companies">
+      <DecodeLabel as="h2" id="ind-companies" className="ind-label">Companies I've Worked In</DecodeLabel>
       <ul className="ind-employers">
         <li>
           <button type="button" className="ind-employer-button" id="ind-company-tmus" data-employer="#ind-role-tmus" aria-expanded="false" aria-controls="ind-employer-details">
-            <img className="ind-employer-logo" src="/portfolio/t-mobile-wordmark-c7e128b.png" alt="" />
+            <EmployerLogo src="/portfolio/t-mobile-wordmark-c7e128b.png" />
             <span>TMUS Global Solutions</span>
+            <span className="ind-employer-status">Current company</span>
           </button>
         </li>
         <li>
           <button type="button" className="ind-employer-button" id="ind-company-meltwater" data-employer="#ind-role-meltwater" aria-expanded="false" aria-controls="ind-employer-details">
-            <img className="ind-employer-logo" src="/assets/mw_logo_blue_stacked.svg" alt="" />
+            <EmployerLogo src="/assets/mw_logo_blue_stacked.svg" />
             <span>Meltwater</span>
           </button>
         </li>
         <li>
           <button type="button" className="ind-employer-button" id="ind-company-adp" data-employer="#ind-role-adp" aria-expanded="false" aria-controls="ind-employer-details">
-            <img className="ind-employer-logo" src="/assets/adp-logo.svg" alt="" />
+            <EmployerLogo src="/assets/adp-logo.svg" />
             <span>ADP</span>
           </button>
         </li>
         <li>
           <button type="button" className="ind-employer-button" id="ind-company-highradius" data-employer="#ind-role-highradius" aria-expanded="false" aria-controls="ind-employer-details">
-            <img className="ind-employer-logo" src="/assets/hrc-logo.svg" alt="" />
+            <EmployerLogo src="/assets/hrc-logo.svg" />
             <span>HighRadius</span>
           </button>
         </li>
@@ -133,14 +161,14 @@ function Experience() {
 function Introduction() {
   return (
     <section className="ind-note" id="about" aria-labelledby="ind-about-title">
-      <div className="ind-shell ind-split" id="ind-about">
+      <div className="ind-shell ind-split" id="ind-about" tabIndex={-1}>
         <div className="ind-introduction-lead">
-          <p className="ind-label">Introduction</p>
-          <h2 id="ind-about-title" data-text-reveal><span>I build tools that make complex work</span>{" "}<em>easier to verify.</em></h2>
+          <DecodeLabel className="ind-label">How I think</DecodeLabel>
+          <h2 id="ind-about-title" data-text-reveal><span>I like to know</span>{" "}<em>why things work.</em></h2>
         </div>
         <div className="ind-introduction-copy">
-          <p>I’m Shailesh Das, a software engineer based in Hyderabad. My work spans enterprise payroll, influencer marketing, and post-release QA for web and mobile apps.</p>
-          <p>I give agents a clear job and make their evidence easy to inspect. The people who own the outcome should have the context and authority to decide what happens next.</p>
+          <p>At work, that curiosity has taken me from payroll and creator tools to post-release QA. Away from work, I like reverse engineering, gaming, and building connected devices.</p>
+          <p>I bring the same questions to AI agents. What did the system actually do? Can someone else <mark className="ind-evidence-highlight">check the evidence</mark>? At TMUS Global Solutions, I led development of <a href="#ind-company-tmus">T-Crawl</a> to help teams do that after a release.</p>
         </div>
       </div>
     </section>
@@ -151,7 +179,7 @@ function Capabilities() {
   return (
     <section className="ind-shell ind-capabilities" id="skills" aria-labelledby="ind-capabilities">
       <h2 id="ind-capabilities" data-text-reveal><span>Engineering in the</span>{" "}<em>AI era.</em></h2>
-      <p className="ind-cap-sub">Explore the four stages from a scoped problem to a monitored release.</p>
+      <p className="ind-cap-sub">Here’s how I take one real workflow from an open question to a release I can monitor.</p>
       <Workflow />
     </section>
   );
@@ -199,7 +227,7 @@ function Projects() {
   return (
     <section className="ind-shell ind-project-index" aria-labelledby="ind-project-index">
       <header className="ind-project-heading">
-        <h2 id="ind-project-index" data-text-reveal><span>Things I’ve</span>{" "}<em>built.</em></h2>
+        <h2 id="ind-project-index" tabIndex={-1} data-text-reveal><span>Things I’ve</span>{" "}<em>built.</em></h2>
         <p>Freelance work and experiments in AI, data, and connected devices.</p>
       </header>
       <ul className="ind-project-rows">
@@ -209,7 +237,7 @@ function Projects() {
               <span className={`ind-project-icon ${tone}`}><PortfolioIcon name={icon} /></span>
               <strong>{name}</strong>
               <span className="ind-project-result">{result}</span>
-              <span className="ind-project-type">{type}</span>
+              <DecodeLabel as="span" className="ind-project-type">{type}</DecodeLabel>
               {!repo && <span className="ind-project-arrow" aria-hidden="true"><span>↗</span></span>}
             </a>
             {repo && (
@@ -220,7 +248,10 @@ function Projects() {
           </li>
         ))}
       </ul>
-      <div className="ind-hover-preview" aria-hidden="true" inert></div>
+      <div className="ind-hover-preview" aria-hidden="true" inert>
+        <div className="ind-preview-layer" />
+        <div className="ind-preview-layer" />
+      </div>
       {projects.map(({ name, icon, tone, image }, index) => (
         <div hidden id={`ind-art-${index}`} key={name}>
           <div className={`ind-cover ind-project-cover ${tone}`}>
@@ -238,7 +269,13 @@ function Contact() {
     <>
       <CareerHighlights />
       <div id="contact">
-        <footer id="ind-contact" className="ind-shell ind-footer ind-rule">
+        <footer id="ind-contact" tabIndex={-1} className="ind-shell ind-footer ind-rule">
+          <div className="ind-footer-art" aria-hidden="true">
+            <span className="ind-footer-object ind-footer-object-links"><img src="/portfolio/glass-links.webp" alt="" width="384" height="384" loading="lazy" /></span>
+            <span className="ind-footer-object ind-footer-object-plane"><img src="/portfolio/glass-plane.webp" alt="" width="384" height="384" loading="lazy" /></span>
+            <span className="ind-footer-glint ind-footer-glint-left" />
+            <span className="ind-footer-glint ind-footer-glint-right" />
+          </div>
           <h2 data-text-reveal>
             <a className="ind-footer-title" href="mailto:shailo199925@gmail.com" aria-label="Let’s build something. Email Shailesh Das."><span aria-hidden="true"><span className="ind-word"><span className="ind-letter"><span className="ind-glyph">L</span></span><span className="ind-letter"><span className="ind-glyph">e</span></span><span className="ind-letter"><span className="ind-glyph">t</span></span><span className="ind-letter"><span className="ind-glyph">’</span></span><span className="ind-letter"><span className="ind-glyph">s</span></span></span>{" "}<span className="ind-word"><span className="ind-letter"><span className="ind-glyph">b</span></span><span className="ind-letter"><span className="ind-glyph">u</span></span><span className="ind-letter"><span className="ind-glyph">i</span></span><span className="ind-letter"><span className="ind-glyph">l</span></span><span className="ind-letter"><span className="ind-glyph">d</span></span></span></span><em aria-hidden="true"><span className="ind-word"><span className="ind-letter"><span className="ind-glyph">s</span></span><span className="ind-letter"><span className="ind-glyph">o</span></span><span className="ind-letter"><span className="ind-glyph">m</span></span><span className="ind-letter"><span className="ind-glyph">e</span></span><span className="ind-letter"><span className="ind-glyph">t</span></span><span className="ind-letter"><span className="ind-glyph">h</span></span><span className="ind-letter"><span className="ind-glyph">i</span></span><span className="ind-letter"><span className="ind-glyph">n</span></span><span className="ind-letter"><span className="ind-glyph">g</span></span></span></em></a>
           </h2>
@@ -251,7 +288,7 @@ function Contact() {
               </a>
             ))}
           </div>
-          <p className="ind-footer-credit">© 2026 SHAILESH DAS</p>
+          <DecodeLabel className="ind-footer-credit">© 2026 SHAILESH DAS</DecodeLabel>
         </footer>
       </div>
     </>
@@ -262,7 +299,7 @@ function CareerHighlights() {
   return (
     <section className="ind-shell ind-highlights" aria-labelledby="ind-highlights-title">
       <div className="ind-highlights-intro">
-        <p className="ind-label">Career highlights</p>
+        <DecodeLabel className="ind-label">Career highlights</DecodeLabel>
         <h2 id="ind-highlights-title" data-text-reveal><span>Work with</span>{" "}<em>measurable impact.</em></h2>
       </div>
       <CareerFields />
@@ -277,7 +314,7 @@ export default function PortfolioPage() {
         <div className="ind-page-wash" />
       </div>
       <Header />
-      <main id="ind-home">
+      <main id="ind-home" tabIndex={-1}>
         <Hero />
         <Experience />
         <Introduction />
@@ -285,6 +322,14 @@ export default function PortfolioPage() {
         <Projects />
         <Contact />
       </main>
+      <div className="ind-cursor" aria-hidden="true">
+        <span className="ind-cursor-follower">
+          <span className="ind-cursor-ring" />
+          <span className="ind-cursor-label" />
+        </span>
+        <span className="ind-cursor-ripple" />
+        <span className="ind-cursor-point" />
+      </div>
       <PortfolioInteractions />
     </div>
   );

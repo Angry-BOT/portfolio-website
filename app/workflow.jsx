@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import PortfolioIcon from "./portfolio-icon";
 
 const stages = [
@@ -53,27 +54,74 @@ const stages = [
 
 export default function Workflow() {
   const [active, setActive] = useState(0);
+  const workflow = useRef(null);
   const tabs = useRef(null);
+  const indicator = useRef(null);
   const panels = useRef(null);
   const previous = useRef(active);
 
   useLayoutEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
     const before = previous.current;
     previous.current = active;
-    if (before === active) return;
+    const changedStage = before !== active;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const slide = changedStage ? gsap.to(indicator.current, {
+      xPercent: active * 100,
+      x: active * 3,
+      duration: reduceMotion ? 0 : .34,
+      ease: "power3.out",
+    }) : null;
 
     const outgoing = panels.current.children[before];
     const incoming = panels.current.children[active];
     const direction = Math.sign(active - before);
     const media = gsap.matchMedia();
+
     media.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.timeline({ defaults: { ease: "power3.out" } })
-        .fromTo(outgoing, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -6, duration: .21 })
-        .fromTo(incoming, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .42 }, .13)
-        .from(incoming.querySelector(".ind-stage-track span"), { scaleX: 0, duration: .55 }, .20)
-        .from(incoming.querySelectorAll(".ind-stage-node"), { opacity: .3, x: direction * 8, duration: .38, stagger: .065 }, .25);
-    });
-    return () => media.revert();
+      const nodes = incoming.querySelectorAll(".ind-stage-node > span");
+      const connector = incoming.querySelector(".ind-stage-fill");
+      const signal = incoming.querySelector(".ind-stage-signal");
+      const firstNodeAt = changedStage ? .25 : 0;
+      const nodeInterval = .21;
+      const travelTime = nodeInterval * (nodes.length - 1);
+      const timeline = gsap.timeline({
+        defaults: { ease: "power3.out" },
+        scrollTrigger: changedStage ? undefined : {
+          trigger: workflow.current,
+          start: "clamp(top 81%)",
+          once: true,
+        },
+      });
+
+      if (changedStage) {
+        timeline
+          .fromTo(outgoing, { autoAlpha: 1, x: 0 }, { autoAlpha: 0, x: direction * -12, duration: .19 }, 0)
+          .fromTo(incoming, { opacity: 0, x: direction * 15 }, { opacity: 1, x: 0, duration: .36 }, .075);
+      }
+
+      if (changedStage) {
+        timeline.from(incoming.querySelectorAll(".ind-stage-copy > *"), {
+          opacity: .4, y: 11, duration: .33, stagger: .065,
+        }, .13);
+      }
+
+      timeline
+        .addLabel("signal", firstNodeAt)
+        .from(connector, { scaleX: 0, duration: travelTime, ease: "none" }, "signal")
+        .fromTo(signal, { opacity: 1, xPercent: 0 }, {
+          xPercent: 100, ease: "none", duration: travelTime,
+        }, "signal")
+        .to(signal, { opacity: 0, duration: .15 }, firstNodeAt + travelTime)
+        .from(nodes, {
+          scale: .78, opacity: .62, duration: .39, stagger: nodeInterval, ease: "back.out(1.7)",
+        }, "signal");
+    }, workflow.current);
+
+    return () => {
+      slide?.kill();
+      media.revert();
+    };
   }, [active]);
 
   function handleKeys(event, index) {
@@ -92,7 +140,7 @@ export default function Workflow() {
   }
 
   return (
-    <div className="ind-workflow">
+    <div className="ind-workflow" ref={workflow}>
       <div className="ind-workflow-tabs" role="tablist" aria-label="Engineering stages" ref={tabs}>
         {stages.map(({ label, icon }, index) => (
           <button
@@ -110,6 +158,7 @@ export default function Workflow() {
             <span>{label}</span>
           </button>
         ))}
+        <span className="ind-workflow-indicator" ref={indicator} aria-hidden="true" />
       </div>
       <div className="ind-stage-panels" ref={panels}>
         {stages.map(({ label, title, detail, path }, index) => (
@@ -129,7 +178,10 @@ export default function Workflow() {
               <p>{detail}</p>
             </div>
             <div className="ind-stage-diagram">
-              <div className="ind-stage-track" aria-hidden="true"><span /></div>
+              <div className="ind-stage-track" aria-hidden="true">
+                <span className="ind-stage-fill" />
+                <span className="ind-stage-signal" />
+              </div>
               <ol aria-label={label + " workflow"}>
                 {path.map(({ icon, label: node }) => (
                   <li className="ind-stage-node" key={node}>

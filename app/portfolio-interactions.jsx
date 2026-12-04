@@ -2,6 +2,11 @@
 
 import { useEffect } from "react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
+import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
+import Lenis from "lenis";
+import mountPortfolioCursor from "./portfolio-cursor";
 
 export default function PortfolioInteractions() {
   useEffect(() => mountPortfolio(document.getElementById("sd-indigo")), []);
@@ -16,6 +21,8 @@ function mountPortfolio(root) {
   };
   const find = selector => root.querySelector(selector);
   const motion = gsap;
+  motion.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin);
+  const unmountCursor = mountPortfolioCursor(root);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const fine = matchMedia("(hover: hover) and (pointer: fine)");
   const mobileHeader = matchMedia("(max-width: 680px)");
@@ -210,6 +217,7 @@ function mountPortfolio(root) {
         selectedEmployer.setAttribute("aria-labelledby",button.id);
         if (canAnimate()) motion.fromTo(selectedEmployer,{opacity:0,y:9},{opacity:1,y:0,duration:.28,ease:"power2.out",clearProps:"transform,opacity",overwrite:true});
       }
+      if (canAnimate()) ScrollTrigger.refresh(true);
     });
   });
   listen(employers,"keydown", event => {
@@ -218,33 +226,130 @@ function mountPortfolio(root) {
     hideEmployer();
   });
 
-  const index=find(".ind-project-index");
-  const preview=find(".ind-hover-preview");
-  function movePreview(event, immediate = false) {
-    const bounds = index.getBoundingClientRect();
-    const x = Math.max(0, Math.min(event.clientX - bounds.left + 24, bounds.width - preview.offsetWidth));
-    const y = Math.max(-80, Math.min(event.clientY - bounds.top - preview.offsetHeight * .78, bounds.height - preview.offsetHeight));
-    if (immediate) motion.set(preview, { x, y });
-    else motion.to(preview, { x, y, duration: .27, ease: "power3.out", overwrite: "auto" });
-  }
-  const canPreview = event => !mobileHeader.matches && canAnimate() && fine.matches && event.pointerType === "mouse";
+  const index = find(".ind-project-index");
+  const preview = find(".ind-hover-preview");
+  const previewLayers = Array.from(preview.children);
+  const projectRows = Array.from(index.querySelectorAll("[data-preview]"));
+  let activePreview;
+  let activeLayer;
+  let pointerRow;
+  let pointerPosition;
+  let previewVisible = false;
+  let moveX;
+  let moveY;
 
-  index.querySelectorAll("[data-preview]").forEach(row => {
-    listen(row, "pointerenter", event => {
-      if (!canPreview(event)) return;
-      copyContent(preview, find(row.dataset.preview));
-      movePreview(event, true);
-      motion.fromTo(preview, { autoAlpha: 0, scale: .965 }, { autoAlpha: 1, scale: 1, duration: .24, ease: "power3.out", overwrite: "auto" });
-    });
-    listen(row, "pointermove", event => {
-      if (canPreview(event)) movePreview(event);
-    });
-    listen(row, "pointerleave", () => {
-      if (!canAnimate()) return;
-      motion.killTweensOf(preview);
-      motion.to(preview, { autoAlpha: 0, duration: .16, overwrite: "auto" });
+  function movePreview(row, event, immediate) {
+    const bounds = index.getBoundingClientRect();
+    const previewWidth = preview.offsetWidth;
+    const previewHeight = preview.offsetHeight;
+    const rowBounds = row.getBoundingClientRect();
+    const x = event
+      ? motion.utils.clamp(0, Math.max(0, bounds.width - previewWidth), event.clientX - bounds.left + 24)
+      : bounds.width - previewWidth;
+    const y = event
+      ? motion.utils.clamp(-80, Math.max(-80, bounds.height - previewHeight), event.clientY - bounds.top - previewHeight * .78)
+      : rowBounds.top - bounds.top - previewHeight - 8;
+
+    if (immediate || !event) {
+      if (moveX) {
+        moveX.tween.kill();
+        moveY.tween.kill();
+        moveX = moveY = undefined;
+      }
+      motion.set(preview, { x, y });
+      return;
+    }
+
+    moveX ??= motion.quickTo(preview, "x", { duration: .26, ease: "power3.out" });
+    moveY ??= motion.quickTo(preview, "y", { duration: .26, ease: "power3.out" });
+    moveX(x);
+    moveY(y);
+  }
+
+  function showPreview(row, event) {
+    const entering = !previewVisible;
+    const crossfade = !entering || Number(motion.getProperty(preview, "opacity")) > 0;
+    movePreview(row, event, !crossfade);
+
+    if (row !== activePreview) {
+      const outgoing = activeLayer;
+      const incoming = previewLayers.find(layer => layer !== outgoing);
+      motion.killTweensOf(previewLayers);
+      copyContent(incoming, find(row.dataset.preview));
+      if (outgoing) motion.set(outgoing, { zIndex: 0, autoAlpha: 1 });
+      motion.set(incoming, { zIndex: 1 });
+      motion.fromTo(incoming, { autoAlpha: crossfade ? 0 : 1 }, {
+        autoAlpha: 1,
+        duration: crossfade ? .2 : 0,
+        ease: "power2.out",
+        onComplete: () => {
+          if (!outgoing) return;
+          motion.set(outgoing, { autoAlpha: 0 });
+          outgoing.replaceChildren();
+        },
+      });
+      activeLayer = incoming;
+      activePreview = row;
+    }
+
+    if (!entering) return;
+    previewVisible = true;
+    motion.to(preview, { autoAlpha: 1, duration: .21, ease: "power2.out", overwrite: "auto" });
+  }
+
+  function hidePreview() {
+    if (!previewVisible) return;
+    previewVisible = false;
+    motion.to(preview, { autoAlpha: 0, duration: .16, overwrite: "auto" });
+  }
+
+  function resetPreview() {
+    moveX?.tween.kill();
+    moveY?.tween.kill();
+    moveX = moveY = undefined;
+    motion.killTweensOf([preview, ...previewLayers]);
+    motion.set([preview, ...previewLayers], { clearProps: "transform,opacity,visibility,zIndex" });
+    previewLayers.forEach(layer => layer.replaceChildren());
+    activePreview = activeLayer = pointerRow = pointerPosition = undefined;
+    previewVisible = false;
+  }
+
+  function updatePreview() {
+    if (mobileHeader.matches || !canAnimate()) return;
+    const focusedRow = document.activeElement?.matches(":focus-visible")
+      ? document.activeElement.closest("[data-preview]")
+      : null;
+    if (focusedRow && index.contains(focusedRow)) showPreview(focusedRow);
+    else if (pointerRow && fine.matches) showPreview(pointerRow, pointerPosition);
+    else hidePreview();
+  }
+
+  projectRows.forEach(row => {
+    function trackPointer(event) {
+      if (event.pointerType !== "mouse" || !fine.matches || mobileHeader.matches || !canAnimate()) return;
+      pointerRow = row;
+      pointerPosition = event;
+      updatePreview();
+    }
+
+    listen(row, "pointerenter", trackPointer);
+    listen(row, "pointermove", trackPointer);
+    listen(row, "pointerleave", event => {
+      if (pointerRow !== row) return;
+      pointerRow = pointerPosition = undefined;
+      const nextRow = event.relatedTarget?.closest?.("[data-preview]");
+      if (!nextRow || !index.contains(nextRow)) updatePreview();
     });
   });
+
+  listen(index, "focusin", updatePreview);
+  listen(index, "focusout", event => {
+    if (!index.contains(event.relatedTarget)) hidePreview();
+  });
+  [reduced, fine, mobileHeader].forEach(query => listen(query, "change", () => {
+    resetPreview();
+    updatePreview();
+  }));
 
   function openLinkedDetails(hash) {
     const target = document.getElementById(hash.slice(1));
@@ -254,50 +359,130 @@ function mountPortfolio(root) {
   listen(window, "hashchange", () => openLinkedDetails(window.location.hash));
   openLinkedDetails(window.location.hash);
 
-  if (!motion) return;
-  const media=motion.matchMedia();
-  const seen=new WeakSet();
-  let introduced=false;
+  const media = motion.matchMedia();
+  const revealed = new WeakSet();
+  let introduced = Boolean(location.hash) || scrollY > 80;
+  const introLabel = hero.querySelector("[data-decode-label]");
+  const footer = find(".ind-footer");
+  const labels = Array.from(root.querySelectorAll("[data-decode-label]"), label => [label, label.textContent]);
+  const originalLabels = new Map(labels);
+  const decoded = new WeakSet();
+  const decodeVars = label => ({
+    scrambleText: { text: originalLabels.get(label), chars: "01+-", speed: .52, revealDelay: .09 },
+    duration: .66,
+    ease: "none",
+  });
   media.add("(prefers-reduced-motion: no-preference)", context => {
-    let entry;
-    context.add("opening", () => {
-      hero.classList.add("is-entering");
-      entry = motion.timeline({
-        defaults: { ease: "power3.out", clearProps: "transform,opacity" },
-        onComplete: () => hero.classList.remove("is-entering"),
-      });
-      entry.from(".ind-profile", { opacity: .22, y: 10, duration: .56 }, 0)
-        .from(".ind-intro", { opacity: .22, y: 10, duration: .56 }, .08)
-        .from("#ind-title b", { opacity: .2, yPercent: 78, duration: .82 }, .18)
-        .from("#ind-title em", { opacity: .2, yPercent: 78, duration: .82 }, .29)
-        .from(".ind-summary,.ind-hero-action", { opacity: .32, y: 10, duration: .55, stagger: .07 }, .53);
-    });
+    const interact = new AbortController();
+    const options = { signal: interact.signal };
+    const lenis = new Lenis({ autoRaf: true, lerp: .15, syncTouch: false });
+    lenis.on("scroll", ScrollTrigger.update);
+
+    listen(root, "click", event => {
+      if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element && event.target.closest("a[href^='#']");
+      if (!link?.hash || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
+      const target = document.getElementById(link.hash.slice(1));
+      if (!target || !root.contains(target)) return;
+
+      event.preventDefault();
+      if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+      openLinkedDetails(link.hash);
+      target.focus({ preventScroll: true });
+      lenis.resize();
+      lenis.scrollTo(target, { duration: .8 });
+    }, options);
+    listen(window, "popstate", () => lenis.scrollTo(window.scrollY, { immediate: true }), options);
+
     if (!introduced) {
       introduced = true;
-      context.opening();
+      hero.classList.add("is-entering");
+      motion.timeline({
+        defaults: { ease: "power3.out", clearProps: "transform,opacity" },
+        onComplete: () => hero.classList.remove("is-entering"),
+      })
+        .addLabel("headline", .10)
+        .from(".ind-profile", { opacity: .64, scale: .93, y: 12, duration: .48 }, 0)
+        .from(".ind-intro", { opacity: .52, y: 9, duration: .38 }, .07)
+        .to(introLabel, decodeVars(introLabel), .08)
+        .from(".ind-hero-object", { opacity: 0, y: 17, scale: .73, duration: .76, stagger: .13 }, .13)
+        .from("#ind-title b .ind-letter", {
+          opacity: .33, yPercent: 80, duration: .63, stagger: .022, ease: "power4.out",
+        }, "headline")
+        .from("#ind-title em .ind-letter", {
+          opacity: .36, yPercent: 88, rotation: -6, duration: .70,
+          stagger: { amount: .27, from: "center" }, ease: "power4.out",
+        }, "headline+=.18")
+        .from(".ind-summary,.ind-hero-action", { opacity: .55, y: 11, duration: .45, stagger: .075 }, "headline+=.39");
     }
 
-    const wash = find(".ind-page-wash");
-    const position = () => {
-      const distance = document.documentElement.scrollHeight - innerHeight;
-      const progress = distance > 0 ? motion.utils.clamp(0, 1, scrollY / distance) : 0;
-      return { xPercent: -6 * progress, yPercent: 4 * progress };
-    };
-    motion.set(wash, position());
-    const horizontal = motion.quickTo(wash, "xPercent", { duration: .85, ease: "power2.out" });
-    const vertical = motion.quickTo(wash, "yPercent", { duration: .85, ease: "power2.out" });
-    const driftGradient = () => {
-      const { xPercent, yPercent } = position();
-      horizontal(xPercent);
-      vertical(yPercent);
-    };
-    const interact=new AbortController();
-    const options={signal:interact.signal};
-    listen(window, "scroll", driftGradient, { ...options, passive: true });
-    listen(window, "resize", driftGradient, options);
+    motion.timeline({
+      defaults: { ease: "none" },
+      scrollTrigger: { trigger: root, start: 0, end: "max", scrub: .62 },
+    })
+      .to(".ind-page-wash", { xPercent: -4.5, yPercent: 1.4, duration: .30 })
+      .to(".ind-page-wash", { xPercent: 1.7, yPercent: 3.8, duration: .37 })
+      .to(".ind-page-wash", { xPercent: -5.5, yPercent: 1.2, duration: .33 })
+      .to(".ind-scroll-progress", { scaleX: 1, duration: 1 }, 0);
+
+    motion.to(".ind-hero-object img", {
+      yPercent: index => index === 0 ? -30 : 28,
+      rotation: index => index === 0 ? -12 : 13,
+      opacity: .30,
+      ease: "none",
+      scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: .65 },
+    });
+
+    if (fine.matches) {
+      for (const section of [hero, footer]) {
+        const objects = Array.from(section.querySelectorAll(".ind-hero-object img, .ind-footer-object img"), image => ({
+          x: motion.quickTo(image, "x", { duration: .44, ease: "power3.out" }),
+          y: motion.quickTo(image, "y", { duration: .44, ease: "power3.out" }),
+        }));
+        listen(section, "pointermove", event => {
+          if (event.pointerType !== "mouse") return;
+          const bounds = section.getBoundingClientRect();
+          const x = (event.clientX - bounds.left) / bounds.width - .5;
+          const y = (event.clientY - bounds.top) / bounds.height - .5;
+          objects.forEach((object, index) => {
+            const direction = index === 0 ? 1 : -1;
+            object.x(x * 28 * direction);
+            object.y(y * 18 * direction);
+          });
+        }, options);
+        listen(section, "pointerleave", () => objects.forEach(object => {
+          object.x(0);
+          object.y(0);
+        }), options);
+      }
+    }
+
+    context.add("decodeLabel", label => {
+      if (label.getBoundingClientRect().bottom <= 0) return;
+      decoded.add(label);
+      motion.to(label, decodeVars(label));
+    });
+    originalLabels.forEach((_, label) => {
+      if (label === introLabel || decoded.has(label)) return;
+      ScrollTrigger.create({
+        trigger: label,
+        start: "clamp(top 93%)",
+        once: true,
+        onEnter: () => context.decodeLabel(label),
+      });
+    });
+
+    const evidence = find(".ind-evidence-highlight");
+    motion.fromTo(evidence, { "--evidence-progress": 0 }, {
+      "--evidence-progress": 1, ease: "none",
+      scrollTrigger: { trigger: evidence, start: "top 89%", end: "top 67%", scrub: .25 },
+    });
+    document.fonts.ready.then(() => {
+      if (!interact.signal.aborted) ScrollTrigger.refresh(true);
+    });
     context.add("letter", (slot,direction) => {
       const glyph=slot.firstElementChild;
-      if(motion.isTweening(glyph))return;
+      if (motion.isTweening(glyph) || (hero.classList.contains("is-entering") && hero.contains(slot))) return;
       const travel=innerWidth<681?7:13;
       motion.timeline({onComplete:()=>motion.set(glyph,{clearProps:"transform,filter"})})
         .to(glyph,{x:direction*travel,y:-travel*.78,rotate:direction*8,filter:"blur(.42px)",duration:.24,ease:"power2.out"})
@@ -310,29 +495,67 @@ function mountPortfolio(root) {
       if(event.currentTarget.matches(":focus-visible")) Array.from(event.currentTarget.querySelectorAll(".ind-letter")).slice(0,5).forEach((slot,i)=>context.letter(slot,i%2===0?1:-1));
     },options);
     context.add("rise", heading => {
-      const lines = heading.querySelector(".ind-footer-title")?.children ?? heading.children;
-      motion.from(lines, {
-        opacity: .32, y: 15, stagger: .085, duration: .61,
-        ease: "power3.out", clearProps: "transform,opacity",
+      if (heading.getBoundingClientRect().bottom <= 0) return;
+      revealed.add(heading);
+      const footerTitle = heading.querySelector(".ind-footer-title");
+      if (footerTitle) {
+        motion.timeline({ defaults: { ease: "power3.out", clearProps: "transform,opacity" } })
+          .from(footerTitle.children, { opacity: .46, y: 22, stagger: .10, duration: .62 }, 0)
+          .from(footer.querySelectorAll(".ind-footer-object"), {
+            opacity: 0, scale: .74, y: 23, x: index => index === 0 ? -17 : 17,
+            stagger: .12, duration: .83, ease: "back.out(1.32)",
+          }, .08)
+          .from(footer.querySelectorAll(".ind-footer-glint"), {
+            opacity: 0, scale: .38, duration: .42, stagger: .11,
+          }, .40);
+        return;
+      }
+
+      const split = SplitText.create(heading, {
+        type: "words", tag: "span", wordsClass: "ind-reveal-word", mask: "words",
+      });
+      const reveal = motion.timeline({
+        defaults: { ease: "power3.out" },
+        onComplete: () => split.revert(),
+      }).from(split.words, {
+        opacity: .52, yPercent: 46, duration: .61, stagger: .052,
+      });
+
+      if (heading.id === "ind-about-title") {
+        reveal.from(".ind-introduction-copy p", {
+          opacity: .58, y: 15, duration: .51, stagger: .11, clearProps: "transform,opacity",
+        }, .19);
+      }
+    });
+
+    root.querySelectorAll("[data-text-reveal]").forEach(heading => {
+      if (revealed.has(heading)) return;
+      ScrollTrigger.create({
+        trigger: heading,
+        start: "clamp(top 89%)",
+        once: true,
+        onEnter: () => context.rise(heading),
       });
     });
-    const observer=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
-      if(!isIntersecting)return;
-      seen.add(target);observer.unobserve(target);context.rise(target);
-    }),{threshold:.20});
-    root.querySelectorAll("[data-text-reveal]").forEach(heading => {
-      if (!seen.has(heading)) observer.observe(heading);
+
+    context.add("riseDetails", elements => motion.from(elements, {
+      opacity: .6, y: 12, stagger: .063, duration: .47,
+      ease: "power3.out", clearProps: "transform,opacity",
+    }));
+    ScrollTrigger.batch(root.querySelectorAll(".ind-project-row strong, .ind-field-metric strong"), {
+      start: "clamp(top 92%)",
+      once: true,
+      onEnter: elements => context.riseDetails(elements),
     });
-    return ()=>{
-      observer.disconnect();
+
+    return () => {
       interact.abort();
-      horizontal.tween.kill();
-      vertical.tween.kill();
-      entry?.revert();
+      lenis.destroy();
+      originalLabels.forEach((text, label) => { label.textContent = text; });
       hero.classList.remove("is-entering");
       clearProfileAnimation();
-      motion.killTweensOf([hoverEmployer,preview,nav,contact,logo,name,selectedEmployer]);
-      motion.set([hoverEmployer,preview,nav,contact,logo,name,selectedEmployer],{clearProps:"transform,opacity,visibility"});
+      motion.killTweensOf([hoverEmployer,nav,contact,logo,name,selectedEmployer]);
+      motion.set([hoverEmployer,nav,contact,logo,name,selectedEmployer],{clearProps:"transform,opacity,visibility"});
     };
   },root);
 
@@ -342,8 +565,10 @@ function mountPortfolio(root) {
     listeners.abort();
     cancelAnimationFrame(scrollFrame);
     media.revert();
+    unmountCursor();
     clearProfileAnimation();
-    motion.killTweensOf([hoverEmployer, preview, nav, contact, logo, name, selectedEmployer, ...employerLogos]);
+    resetPreview();
+    motion.killTweensOf([hoverEmployer, nav, contact, logo, name, selectedEmployer, ...employerLogos]);
     motion.set(employerLogos, { clearProps: "transform" });
   };
 }
