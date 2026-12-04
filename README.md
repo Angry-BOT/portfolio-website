@@ -13,6 +13,6 @@ npm run dev
 
 Open the local URL printed by Next.js. Run `npm run build` and `npm start` to check the production build locally.
 
-The page renders on the server. The client adds GSAP motion and interactive disclosures, with reduced-motion support.
+Next.js generates the page at build time. The client adds GSAP motion and interactive disclosures, with reduced-motion support.
 
-The repository includes build settings for Netlify’s Next.js adapter.
+Netlify builds and publishes the static site from `out/`.
