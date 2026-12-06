@@ -16,7 +16,7 @@ function pointerMode(target) {
   if (target.closest(".ind-employer-logo, .ind-stage-node > span, .ind-field-icon, .ind-project-icon, svg")) return "icon";
   if (target.closest(".ind-project-main")) return "project";
   if (target.closest("h1, h2, h3")) return "text";
-  if (target.closest("a, button")) return "link";
+  if (target.closest("a, button, summary")) return "link";
   if (target.closest("p, input, textarea, [contenteditable=true]")) return "copy";
   return target.closest(".ind-workflow, .ind-note, .ind-highlights") ? "section" : "default";
 }
@@ -116,7 +116,7 @@ export default function mountPortfolioCursor(root) {
       pressed = nextPressed;
       resizeRing(mode);
 
-      if (pressed && event.target instanceof Element && event.target.closest("a, button")) {
+      if (pressed && event.target instanceof Element && event.target.closest("a, button, summary")) {
         rippleX(event.clientX);
         rippleY(event.clientY);
         pulse.restart();

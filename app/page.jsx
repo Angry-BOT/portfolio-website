@@ -264,31 +264,78 @@ function Projects() {
   );
 }
 
+const buildNotes = [
+  {
+    title: "Shape the design",
+    icon: "work",
+    copy: "Browser comments guided each revision. ImageGen made the glass artwork for the hero and footer.",
+  },
+  {
+    title: "Make it move",
+    icon: "sensor",
+    copy: "GSAP skills guided the text reveals and reactive cursor. Lenis smooths the scroll, and the theme change spreads from the switch.",
+  },
+  {
+    title: "Ship it live",
+    icon: "harness",
+    copy: "GitHub kept the changes reviewable, Notion tracked the decisions, and Netlify published the site.",
+  },
+];
+
+function BuildNotes() {
+  return (
+    <section className="ind-build-notes ind-rule" aria-labelledby="ind-build-title">
+      <div className="ind-build-intro">
+        <h2 id="ind-build-title" data-text-reveal><span>How I built</span>{" "}<em>this site.</em></h2>
+        <p>I directed the design and reviewed every pass in the browser. Here’s how Codex put it together.</p>
+      </div>
+      <div className="ind-build-steps">
+        {buildNotes.map(({ title, icon, copy }, index) => (
+          <details name="ind-build-step" key={title} open={index === 0}>
+            <summary>
+              <span className="ind-build-icon"><PortfolioIcon name={icon} /></span>
+              <span>{title}</span>
+              <span className="ind-build-toggle" aria-hidden="true" />
+            </summary>
+            <p>{copy}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function Contact() {
   return (
     <>
       <CareerHighlights />
       <div id="contact">
-        <footer id="ind-contact" tabIndex={-1} className="ind-shell ind-footer ind-rule">
-          <div className="ind-footer-art" aria-hidden="true">
-            <span className="ind-footer-object ind-footer-object-links"><img src="/portfolio/glass-links.webp" alt="" width="384" height="384" loading="lazy" /></span>
-            <span className="ind-footer-object ind-footer-object-plane"><img src="/portfolio/glass-plane.webp" alt="" width="384" height="384" loading="lazy" /></span>
-            <span className="ind-footer-glint ind-footer-glint-left" />
-            <span className="ind-footer-glint ind-footer-glint-right" />
+        <footer id="ind-contact" tabIndex={-1} className="ind-shell ind-rule">
+          <div className="ind-footer">
+            <div className="ind-footer-art" aria-hidden="true">
+              <span className="ind-footer-object ind-footer-object-links"><img src="/portfolio/glass-links.webp" alt="" width="384" height="384" loading="lazy" /></span>
+              <span className="ind-footer-object ind-footer-object-plane"><img src="/portfolio/glass-plane.webp" alt="" width="384" height="384" loading="lazy" /></span>
+              <span className="ind-footer-glint ind-footer-glint-left" />
+              <span className="ind-footer-glint ind-footer-glint-right" />
+            </div>
+            <h2 data-text-reveal>
+              <a className="ind-footer-title" href="mailto:shailo199925@gmail.com" aria-label="Let’s build something. Email Shailesh Das."><span aria-hidden="true"><span className="ind-word"><span className="ind-letter"><span className="ind-glyph">L</span></span><span className="ind-letter"><span className="ind-glyph">e</span></span><span className="ind-letter"><span className="ind-glyph">t</span></span><span className="ind-letter"><span className="ind-glyph">’</span></span><span className="ind-letter"><span className="ind-glyph">s</span></span></span>{" "}<span className="ind-word"><span className="ind-letter"><span className="ind-glyph">b</span></span><span className="ind-letter"><span className="ind-glyph">u</span></span><span className="ind-letter"><span className="ind-glyph">i</span></span><span className="ind-letter"><span className="ind-glyph">l</span></span><span className="ind-letter"><span className="ind-glyph">d</span></span></span></span><em aria-hidden="true"><span className="ind-word"><span className="ind-letter"><span className="ind-glyph">s</span></span><span className="ind-letter"><span className="ind-glyph">o</span></span><span className="ind-letter"><span className="ind-glyph">m</span></span><span className="ind-letter"><span className="ind-glyph">e</span></span><span className="ind-letter"><span className="ind-glyph">t</span></span><span className="ind-letter"><span className="ind-glyph">h</span></span><span className="ind-letter"><span className="ind-glyph">i</span></span><span className="ind-letter"><span className="ind-glyph">n</span></span><span className="ind-letter"><span className="ind-glyph">g</span></span></span></em></a>
+            </h2>
+            <div className="ind-contact">
+              {contactLinks.map(({ href, label, icon }) => (
+                <a href={href} key={label}>
+                  <PortfolioIcon name={icon} />
+                  {label}
+                  <span className="ind-contact-arrow" aria-hidden="true">↗</span>
+                </a>
+              ))}
+            </div>
+            <div className="ind-footer-signoff">
+              <DecodeLabel className="ind-footer-credit">© 2026 SHAILESH DAS</DecodeLabel>
+              <p className="ind-codex-credit"><PortfolioIcon name="harness" />Built entirely by Codex</p>
+            </div>
           </div>
-          <h2 data-text-reveal>
-            <a className="ind-footer-title" href="mailto:shailo199925@gmail.com" aria-label="Let’s build something. Email Shailesh Das."><span aria-hidden="true"><span className="ind-word"><span className="ind-letter"><span className="ind-glyph">L</span></span><span className="ind-letter"><span className="ind-glyph">e</span></span><span className="ind-letter"><span className="ind-glyph">t</span></span><span className="ind-letter"><span className="ind-glyph">’</span></span><span className="ind-letter"><span className="ind-glyph">s</span></span></span>{" "}<span className="ind-word"><span className="ind-letter"><span className="ind-glyph">b</span></span><span className="ind-letter"><span className="ind-glyph">u</span></span><span className="ind-letter"><span className="ind-glyph">i</span></span><span className="ind-letter"><span className="ind-glyph">l</span></span><span className="ind-letter"><span className="ind-glyph">d</span></span></span></span><em aria-hidden="true"><span className="ind-word"><span className="ind-letter"><span className="ind-glyph">s</span></span><span className="ind-letter"><span className="ind-glyph">o</span></span><span className="ind-letter"><span className="ind-glyph">m</span></span><span className="ind-letter"><span className="ind-glyph">e</span></span><span className="ind-letter"><span className="ind-glyph">t</span></span><span className="ind-letter"><span className="ind-glyph">h</span></span><span className="ind-letter"><span className="ind-glyph">i</span></span><span className="ind-letter"><span className="ind-glyph">n</span></span><span className="ind-letter"><span className="ind-glyph">g</span></span></span></em></a>
-          </h2>
-          <div className="ind-contact">
-            {contactLinks.map(({ href, label, icon }) => (
-              <a href={href} key={label}>
-                <PortfolioIcon name={icon} />
-                {label}
-                <span className="ind-contact-arrow" aria-hidden="true">↗</span>
-              </a>
-            ))}
-          </div>
-          <DecodeLabel className="ind-footer-credit">© 2026 SHAILESH DAS</DecodeLabel>
+          <BuildNotes />
         </footer>
       </div>
     </>

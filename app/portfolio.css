@@ -428,7 +428,137 @@
 }
 #sd-indigo .ind-contact a svg{width:16px;height:16px}
 #sd-indigo .ind-contact-arrow{display:inline-block;font-size:13px}
-#sd-indigo .ind-footer .ind-footer-credit{color:var(--muted);letter-spacing:.08em;font:400 11px/1.5 var(--mono);margin:21px 0 0}
+#sd-indigo .ind-footer-signoff {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 15px;
+  margin-top: 21px;
+}
+#sd-indigo .ind-footer .ind-footer-credit {
+  color: var(--muted);
+  font: 400 11px/1.5 var(--mono);
+  letter-spacing: .08em;
+}
+#sd-indigo .ind-codex-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border: 1px solid var(--panel-line);
+  border-radius: 100px;
+  background: var(--liquid-fill);
+  color: var(--accent);
+  font: 600 12px/1.3 var(--sans);
+}
+#sd-indigo .ind-codex-credit svg,
+#sd-indigo .ind-build-icon svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+#sd-indigo .ind-build-notes {
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  align-items: start;
+  gap: clamp(22px, 6vw, 100px);
+  padding-block: clamp(30px, 5vw, 61px) clamp(45px, 7vw, 96px);
+}
+#sd-indigo .ind-build-intro h2 {
+  font-size: clamp(36px, 4.2vw, 64px);
+  line-height: .98;
+  letter-spacing: -.06em;
+  font-weight: 500;
+}
+#sd-indigo .ind-build-intro p {
+  max-width: 40ch;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 15px;
+}
+#sd-indigo .ind-build-steps {
+  display: grid;
+  gap: 7px;
+}
+#sd-indigo .ind-build-steps details {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--liquid-fill);
+}
+#sd-indigo .ind-build-steps details[open] {
+  border-color: var(--panel-line);
+}
+#sd-indigo .ind-build-steps summary {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 6px 13px;
+  border-radius: inherit;
+  list-style: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+#sd-indigo .ind-build-steps summary::-webkit-details-marker {
+  display: none;
+}
+#sd-indigo .ind-build-steps summary:is(:hover, :focus-visible) {
+  background: var(--hover-surface);
+}
+#sd-indigo .ind-build-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--hover-surface);
+  color: var(--accent);
+}
+#sd-indigo .ind-build-toggle {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  color: var(--accent);
+}
+#sd-indigo .ind-build-toggle::before,
+#sd-indigo .ind-build-toggle::after {
+  content: "";
+  position: absolute;
+  inset: 6px 2px auto;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+}
+#sd-indigo .ind-build-toggle::after {
+  rotate: 90deg;
+}
+#sd-indigo .ind-build-steps details[open] .ind-build-toggle::after {
+  scale: 0 1;
+}
+#sd-indigo .ind-build-steps details p {
+  padding: 1px 14px 13px 51px;
+  color: var(--muted);
+  font-size: 14px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #sd-indigo .ind-build-toggle::after {
+    transition: scale .22s ease;
+  }
+  #sd-indigo .ind-build-steps details[open] p {
+    animation: ind-build-note-in .25s ease-out;
+  }
+}
+@keyframes ind-build-note-in {
+  from { opacity: 0; translate: 0 4px; }
+}
+@media (max-width: 680px) {
+  #sd-indigo .ind-build-notes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @media(max-width:680px){
   #sd-indigo .ind-footer{padding-top:clamp(100px,24vw,152px)}
   #sd-indigo .ind-footer-object{width:clamp(66px,18vw,100px)}
@@ -469,12 +599,10 @@
 #sd-indigo .ind-employer-mark{
   display:grid;place-items:center;width:100%;height:44px;padding:3px 6px;border-radius:10px
 }
-:root[data-portfolio-theme=dark] #sd-indigo .ind-employer-mark{
-  background:color-mix(in srgb,#edf2fa 83%,var(--panel))
-}
 #sd-indigo .ind-employer-logo{position:relative;display:block;width:100%;height:100%}
 #sd-indigo .ind-employer-logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #sd-indigo .ind-employer-logo-base{filter:brightness(0)}
+:root[data-portfolio-theme=dark] #sd-indigo .ind-employer-logo-base{filter:brightness(0) invert(1)}
 #sd-indigo .ind-employer-logo-brand{clip-path:inset(0 100% 0 0)}
 #sd-indigo .ind-employer-button:is(:hover,:focus-visible,[aria-expanded=true]){
   background:radial-gradient(ellipse at center,color-mix(in srgb,var(--brand-glow),transparent 81%),transparent 72%)
