@@ -1,4 +1,5 @@
 const marks = {
+  heart: <path fill="currentColor" stroke="none" d="M12 21 3.9 13a5.3 5.3 0 0 1 7.5-7.5l.6.6.6-.6a5.3 5.3 0 0 1 7.5 7.5L12 21Z" />,
   briefcase: <><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M3 12h18m-11 0v2h4v-2" /></>,
   harness: <><path d="m8 6-5 6 5 6m8-12 5 6-5 6M13.5 4l-3 16" /></>,
   architecture: <><rect x="9" y="3" width="6" height="5" rx="1" /><rect x="3" y="16" width="7" height="5" rx="1" /><rect x="14" y="16" width="7" height="5" rx="1" /><path d="M12 8v4m-5.5 4v-4h11v4" /></>,

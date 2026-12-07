@@ -98,6 +98,45 @@ function mountPortfolio(root) {
   listen(wordmark,"focus", () => showName(true));
   listen(wordmark,"blur", () => showName(wordmark.matches(":hover")));
 
+  const buildMenu = find(".ind-build-menu");
+  const buildTrigger = buildMenu.querySelector("summary");
+  let buildOpenedByHover = false;
+
+  function closeBuildMenu() {
+    buildOpenedByHover = false;
+    buildMenu.open = false;
+  }
+
+  listen(buildMenu, "pointerenter", event => {
+    if (event.pointerType !== "mouse" || buildMenu.open) return;
+    buildOpenedByHover = true;
+    buildMenu.open = true;
+  });
+  listen(buildMenu, "pointerleave", event => {
+    if (event.pointerType === "mouse" && buildOpenedByHover && !buildMenu.contains(document.activeElement)) {
+      closeBuildMenu();
+    }
+  });
+  listen(buildTrigger, "click", event => {
+    if (!buildOpenedByHover) return;
+    event.preventDefault();
+    buildOpenedByHover = false;
+  });
+  listen(buildMenu, "focusout", event => {
+    if (!buildMenu.contains(event.relatedTarget) && !(buildOpenedByHover && buildMenu.matches(":hover"))) {
+      closeBuildMenu();
+    }
+  });
+  listen(document, "pointerdown", event => {
+    if (buildMenu.open && !buildMenu.contains(event.target)) closeBuildMenu();
+  });
+  listen(document, "keydown", event => {
+    if (event.key !== "Escape" || !buildMenu.open) return;
+    const restoreFocus = buildMenu.contains(document.activeElement);
+    closeBuildMenu();
+    if (restoreFocus) buildTrigger.focus({ preventScroll: true });
+  });
+
   const profile = find(".ind-profile");
   const profileTrigger = profile.querySelector("button");
   const profileLinks = find(".ind-profile-links");

@@ -19,6 +19,57 @@ const shortcuts = [
   ...contactLinks,
 ];
 
+const buildNotes = [
+  {
+    title: "Explore the design",
+    icon: "work",
+    copy: "I started with interactive mockups in Codex and refined the previews with Browser comments. ImageGen made the glass artwork.",
+  },
+  {
+    title: "Build and animate",
+    icon: "sensor",
+    copy: "Codex built the Next.js site with GSAP’s Core, Timeline, and Plugins skills. ScrollTrigger, SplitText, and ScrambleText drive the motion, and Lenis smooths scrolling.",
+  },
+  {
+    title: "Review and publish",
+    icon: "github",
+    copy: "GitHub tracked the code, Notion kept the design and release notes, and Netlify hosted the previews and live site.",
+  },
+  {
+    title: "Make the launch film",
+    icon: "spark",
+    copy: "Website to HyperFrames guided the site capture. HyperFrames by HeyGen brought it to life, and its CLI rendered the LinkedIn intro.",
+  },
+];
+
+function BuildNotes() {
+  return (
+    <details className="ind-build-menu">
+      <summary className="ind-build-trigger" aria-label="How I built this site">
+        <PortfolioIcon name="harness" />
+        <span className="ind-build-trigger-label">How I built this</span>
+        <span className="ind-build-trigger-short" aria-hidden="true">Build</span>
+      </summary>
+      <div className="ind-build-flyout">
+        <section className="ind-build-panel" aria-labelledby="ind-build-title" tabIndex={0} data-lenis-prevent>
+          <h2 id="ind-build-title">How I built this site</h2>
+          <ol className="ind-build-steps">
+            {buildNotes.map(({ title, icon, copy }) => (
+              <li key={title}>
+                <span className="ind-build-icon"><PortfolioIcon name={icon} /></span>
+                <div>
+                  <h3>{title}</h3>
+                  <p>{copy}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+    </details>
+  );
+}
+
 function Header() {
   return (
     <header className="ind-head ind-shell">
@@ -30,6 +81,7 @@ function Header() {
           <a href="#ind-contact">Contact</a>
         </div>
         <a className="ind-quick-contact" href="#ind-contact" data-cursor-magnet inert><img src="/portfolio/shailesh-das-185966a.jpg" alt="" />{"Let’s talk "}<span aria-hidden="true">↗</span></a>
+        <BuildNotes />
         <ThemeToggle />
         <span className="ind-scroll-progress" aria-hidden="true" />
       </nav>
@@ -264,47 +316,6 @@ function Projects() {
   );
 }
 
-const buildNotes = [
-  {
-    title: "Shape the design",
-    icon: "work",
-    copy: "Browser comments guided each revision. ImageGen made the glass artwork for the hero and footer.",
-  },
-  {
-    title: "Make it move",
-    icon: "sensor",
-    copy: "GSAP skills guided the text reveals and reactive cursor. Lenis smooths the scroll, and the theme change spreads from the switch.",
-  },
-  {
-    title: "Ship it live",
-    icon: "harness",
-    copy: "GitHub kept the changes reviewable, Notion tracked the decisions, and Netlify published the site.",
-  },
-];
-
-function BuildNotes() {
-  return (
-    <section className="ind-build-notes ind-rule" aria-labelledby="ind-build-title">
-      <div className="ind-build-intro">
-        <h2 id="ind-build-title" data-text-reveal><span>How I built</span>{" "}<em>this site.</em></h2>
-        <p>I directed the design and reviewed every pass in the browser. Here’s how Codex put it together.</p>
-      </div>
-      <div className="ind-build-steps">
-        {buildNotes.map(({ title, icon, copy }, index) => (
-          <details name="ind-build-step" key={title} open={index === 0}>
-            <summary>
-              <span className="ind-build-icon"><PortfolioIcon name={icon} /></span>
-              <span>{title}</span>
-              <span className="ind-build-toggle" aria-hidden="true" />
-            </summary>
-            <p>{copy}</p>
-          </details>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 function Contact() {
   return (
     <>
@@ -332,10 +343,14 @@ function Contact() {
             </div>
             <div className="ind-footer-signoff">
               <DecodeLabel className="ind-footer-credit">© 2026 SHAILESH DAS</DecodeLabel>
-              <p className="ind-codex-credit"><PortfolioIcon name="harness" />Built entirely by Codex</p>
+              <p className="ind-codex-credit">
+                Made with{" "}
+                <span className="ind-credit-heart" role="img" aria-label="love"><PortfolioIcon name="heart" /></span>
+                {" "}by me and{" "}
+                <span className="ind-credit-codex"><img src="/portfolio/icons/codex.svg" width="17" height="17" alt="" />{" "}Codex</span>
+              </p>
             </div>
           </div>
-          <BuildNotes />
         </footer>
       </div>
     </>
