@@ -57,7 +57,7 @@ export default function CareerFields() {
       </div>
       <div className="ind-impact-field">
         <h3>AI Experience</h3>
-        <p className="ind-field-metric"><strong>1+</strong> years</p>
+        <p className="ind-field-metric"><strong>2+</strong> years</p>
         <p className="ind-field-summary">Building AI agents and the systems around them.</p>
         <CareerItems items={ai} />
       </div>
