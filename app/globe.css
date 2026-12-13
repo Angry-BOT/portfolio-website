@@ -1,0 +1,81 @@
+.ind-globe {
+  position: absolute;
+  inset: 0 calc(-1 * var(--gutter));
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, black 8%, black 62%, transparent 96%);
+}
+
+.ind-sphere {
+  position: absolute;
+  top: 3%;
+  left: 50%;
+  translate: -50% 0;
+  /* Keep the marker above the location text as the hero narrows. */
+  height: clamp(94%, 66vw, 106%);
+  aspect-ratio: 1;
+}
+
+.ind-earth {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle at 44% 32%, transparent 28%, #95b7f523 62%, #849adb50);
+  box-shadow: inset 0 1px 2px #ffffff80, inset 0 0 38px #b4d9ff55, 0 0 45px #93bbfa30;
+}
+
+.ind-earth canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: .54;
+  filter: blur(.7px);
+  mask-image: radial-gradient(ellipse 50% 34% at 50% 57%, #0002 26%, black 94%);
+}
+
+.ind-orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 134%;
+  height: 39%;
+  translate: -50% -50%;
+  rotate: -26deg;
+  border: 1px solid #769cd451;
+  border-radius: 50%;
+  mask-image: radial-gradient(ellipse closest-side, transparent 48%, black);
+}
+
+.ind-orbit-high {
+  width: 120%;
+  height: 61%;
+  rotate: 33deg;
+  opacity: .6;
+}
+
+.ind-hyderabad {
+  position: absolute;
+  translate: -50% -50%;
+  width: 11px;
+  height: 11px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #209788;
+  box-shadow: 0 0 0 5px #38b2a637, 0 0 0 11px #38b2a618;
+}
+
+:root[data-portfolio-theme=dark] .ind-earth {
+  box-shadow: inset 0 1px 2px #adc3ff55, inset 0 0 38px #7399ff2e, 0 0 48px #668cf520;
+}
+
+@media (max-width: 680px) {
+  .ind-sphere { height: min(100%, 115vw, 510px); }
+  .ind-earth canvas { filter: blur(.35px); }
+  .ind-hyderabad { width: 9px; height: 9px; }
+}
+
+@media (forced-colors: active) {
+  .ind-globe { display: none; }
+}

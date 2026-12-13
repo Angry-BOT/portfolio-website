@@ -3,11 +3,12 @@
 import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import land from "./land.json";
-import HyderabadTime from "./hyderabad-time";
+import "./globe.css";
 
 const rad = Math.PI / 180;
-const center = 88 * rad;
-const tilt = 16 * rad;
+// Offset the view so Hyderabad lands beside the portrait.
+const center = 50 * rad;
+const tilt = -3 * rad;
 const roll = -12 * rad;
 const sinTilt = Math.sin(tilt), cosTilt = Math.cos(tilt);
 
@@ -44,7 +45,7 @@ function draw(ctx, points, angle) {
   ctx.translate(500, 500);
   ctx.rotate(roll);
   const s = Math.sin(angle), c = Math.cos(angle);
-  ctx.strokeStyle = "rgba(207,94,33,.22)";
+  ctx.strokeStyle = "rgba(104,150,203,.5)";
   ctx.lineWidth = 0.85;
   ctx.beginPath();
   function line(latitude, longitude, meridian) {
@@ -71,9 +72,9 @@ function draw(ctx, points, angle) {
   ctx.stroke();
 
   const ink = ctx.createLinearGradient(-470, -200, 380, 460);
-  ink.addColorStop(0, "#ffb683");
-  ink.addColorStop(.48, "#ec6928");
-  ink.addColorStop(1, "#ba4114");
+  ink.addColorStop(0, "#509cac");
+  ink.addColorStop(.48, "#6985d9");
+  ink.addColorStop(1, "#9d7aca");
   ctx.fillStyle = ink;
   ctx.beginPath();
   for (let i = 0; i < points.length; i += 3) {
@@ -90,7 +91,7 @@ function draw(ctx, points, angle) {
 }
 
 export default function Globe() {
-  const figure = useRef(null);
+  const globe = useRef(null);
   const canvas = useRef(null);
 
   useLayoutEffect(() => {
@@ -101,7 +102,7 @@ export default function Globe() {
     const render = () => draw(context, points, view.angle);
     const resize = () => {
       const size = Math.min(1800, Math.round(canvas.current.offsetWidth * Math.max(1.5, window.devicePixelRatio)));
-      if (canvas.current.width !== size) {
+      if (size && (canvas.current.width !== size || canvas.current.height !== size)) {
         canvas.current.width = canvas.current.height = size;
         render();
       }
@@ -118,12 +119,11 @@ export default function Globe() {
       }
       gsap.timeline({ defaults: { ease: "power3.out" } })
         .fromTo(view, { angle: center - 2.65 }, { angle: center, duration: 2.45, onUpdate: render })
-        .from(".earth", { scale: .93, opacity: .3, duration: 1.4 }, 0)
-        .from(".orbit", { opacity: 0, duration: 1.2, stagger: .18 }, .3)
-        .from(".pin", { scale: 0, opacity: 0, duration: .55, ease: "back.out(1.8)" }, 1.58)
-        .from(".map-label", { y: 10, opacity: 0, duration: .65 }, 1.78)
-        .from(canvas.current, { filter: "blur(0px)", duration: 1, clearProps: "filter" }, 1.55);
-    }, figure.current);
+        .from(".ind-earth", { scale: .94, opacity: 0, duration: 1.1 }, 0)
+        .from(".ind-orbit", { opacity: 0, duration: 1.2, stagger: .18 }, .3)
+        .from(".ind-hyderabad", { scale: 0, opacity: 0, duration: .55, ease: "back.out(1.8)" }, 1.85)
+        .from(canvas.current, { filter: "blur(0px)", opacity: .88, duration: 1, clearProps: "filter,opacity" }, 1.45);
+    }, globe.current);
     return () => {
       observer.disconnect();
       media.revert();
@@ -131,15 +131,13 @@ export default function Globe() {
   }, []);
 
   return (
-    <figure ref={figure} className="atlas" aria-label="Based in Hyderabad, India">
-      <div className="orbit orbit-back" aria-hidden="true"><i /></div>
-      <div className="earth"><canvas aria-hidden="true" ref={canvas} /></div>
-      <div className="orbit orbit-front" aria-hidden="true"><i /></div>
-      <div className="orbit orbit-high" aria-hidden="true"><i /></div>
-      <figcaption style={hyderabad()}>
-        <span className="pin" aria-hidden="true" />
-        <span className="map-label">Hyderabad, India<HyderabadTime /></span>
-      </figcaption>
-    </figure>
+    <div ref={globe} className="ind-globe" aria-hidden="true">
+      <div className="ind-sphere">
+        <div className="ind-orbit" />
+        <div className="ind-orbit ind-orbit-high" />
+        <div className="ind-earth"><canvas ref={canvas} /></div>
+        <span className="ind-hyderabad" style={hyderabad()} />
+      </div>
+    </div>
   );
 }
