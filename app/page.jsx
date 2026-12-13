@@ -1,4 +1,5 @@
 import CareerFields from "./career-fields";
+import Globe from "./globe";
 import PortfolioInteractions from "./portfolio-interactions";
 import HyderabadTime from "./hyderabad-time";
 import PortfolioIcon from "./portfolio-icon";
@@ -80,7 +81,7 @@ function Header() {
           <a href="#ind-about">About</a>
           <a href="#ind-contact">Contact</a>
         </div>
-        <a className="ind-quick-contact" href="#ind-contact" data-cursor-magnet inert><img src="/portfolio/shailesh-das-185966a.jpg" alt="" />{"Let’s talk "}<span aria-hidden="true">↗</span></a>
+        <a className="ind-quick-contact" href="#ind-contact" data-cursor-magnet inert><img src="/portfolio/shailesh-linkedin.jpg" alt="" />{"Let’s talk "}<span aria-hidden="true">↗</span></a>
         <BuildNotes />
         <ThemeToggle />
         <span className="ind-scroll-progress" aria-hidden="true" />
@@ -107,13 +108,14 @@ function DecodeLabel({ as: Tag = "p", children, ...props }) {
 function Hero() {
   return (
     <section className="ind-hero ind-shell" aria-labelledby="ind-title">
+      <Globe />
       <div className="ind-hero-objects" aria-hidden="true">
         <span className="ind-hero-object ind-hero-object-code"><img src="/portfolio/glass-braces.webp" alt="" width="384" height="384" /></span>
         <span className="ind-hero-object ind-hero-object-pulse"><img src="/portfolio/glass-pulse.webp" alt="" width="384" height="384" /></span>
       </div>
       <div className="ind-profile">
         <button type="button" className="ind-profile-trigger" aria-label="Shailesh Das, profile links" aria-expanded="false" aria-controls="ind-profile-links">
-          <img className="ind-portrait" src="/portfolio/shailesh-das-185966a.jpg" width="152" height="176" alt="" />
+          <img className="ind-portrait" src="/portfolio/shailesh-linkedin.jpg" width="152" height="176" alt="" />
           <span className="ind-online" aria-hidden="true"></span>
         </button>
         <div className="ind-profile-links" id="ind-profile-links" inert>
