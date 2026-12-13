@@ -82,14 +82,14 @@ export default function Workflow() {
       const nodes = incoming.querySelectorAll(".ind-stage-node > span");
       const connector = incoming.querySelector(".ind-stage-fill");
       const signal = incoming.querySelector(".ind-stage-signal");
-      const firstNodeAt = changedStage ? .25 : 0;
-      const nodeInterval = .21;
+      const firstNodeAt = changedStage ? .14 : 0;
+      const nodeInterval = .16;
       const travelTime = nodeInterval * (nodes.length - 1);
       const timeline = gsap.timeline({
         defaults: { ease: "power3.out" },
         scrollTrigger: changedStage ? undefined : {
-          trigger: workflow.current,
-          start: "clamp(top 81%)",
+          trigger: connector,
+          start: "clamp(top 94%)",
           once: true,
         },
       });
@@ -97,13 +97,13 @@ export default function Workflow() {
       if (changedStage) {
         timeline
           .fromTo(outgoing, { autoAlpha: 1, x: 0 }, { autoAlpha: 0, x: direction * -12, duration: .19 }, 0)
-          .fromTo(incoming, { opacity: 0, x: direction * 15 }, { opacity: 1, x: 0, duration: .36 }, .075);
+          .fromTo(incoming, { opacity: 0, x: direction * 15 }, { opacity: 1, x: 0, duration: .28 }, .05);
       }
 
       if (changedStage) {
         timeline.from(incoming.querySelectorAll(".ind-stage-copy > *"), {
-          opacity: .4, y: 11, duration: .33, stagger: .065,
-        }, .13);
+          opacity: .5, y: 9, duration: .28, stagger: .04,
+        }, .07);
       }
 
       timeline
