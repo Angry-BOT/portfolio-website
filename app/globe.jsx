@@ -6,21 +6,27 @@ import land from "./land.json";
 import "./globe.css";
 
 const rad = Math.PI / 180;
-// Tilt the sphere so Hyderabad is visible along the upper horizon.
-const center = 43 * rad;
-const tilt = -48 * rad;
-const roll = -11 * rad;
+// Turn the peninsula toward the viewer, clear of the hero button.
+const center = 60 * rad;
+const tilt = -43 * rad;
+const roll = 8 * rad;
 const sinTilt = Math.sin(tilt), cosTilt = Math.cos(tilt);
 
-function hyderabad() {
+function projectHyderabad() {
   const lat = 17.385 * rad, lon = 78.487 * rad - center;
   const x = Math.cos(lat) * Math.sin(lon);
   const y = Math.cos(lat) * Math.cos(lon) * sinTilt - Math.sin(lat) * cosTilt;
   return {
-    left: 50 + 50 * (x * Math.cos(roll) - y * Math.sin(roll)) + "%",
-    top: 50 + 50 * (x * Math.sin(roll) + y * Math.cos(roll)) + "%",
+    x: 498 * x,
+    y: 498 * y,
   };
 }
+
+const city = projectHyderabad();
+const marker = {
+  left: 50 + (city.x * Math.cos(roll) - city.y * Math.sin(roll)) / 10 + "%",
+  top: 50 + (city.x * Math.sin(roll) + city.y * Math.cos(roll)) / 10 + "%",
+};
 
 // Uniform surface spacing keeps the dots separate near the poles.
 function continents() {
@@ -46,10 +52,11 @@ function draw(ctx, points, angle) {
   ctx.translate(500, 500);
   ctx.rotate(roll);
   const s = Math.sin(angle), c = Math.cos(angle);
-  const ink = ctx.createLinearGradient(-470, -200, 380, 460);
-  ink.addColorStop(0, "#509cac");
-  ink.addColorStop(.48, "#6985d9");
-  ink.addColorStop(1, "#9d7aca");
+  const ink = ctx.createRadialGradient(city.x, city.y, 0, city.x, city.y, 480);
+  ink.addColorStop(0, "#24c5ac");
+  ink.addColorStop(.14, "#39afbb");
+  ink.addColorStop(.32, "#6985d9a8");
+  ink.addColorStop(1, "#509caca8");
   ctx.fillStyle = ink;
   ctx.beginPath();
   for (let i = 0; i < points.length; i += 3) {
@@ -114,7 +121,7 @@ export default function Globe() {
     <div ref={globe} className="ind-globe" aria-hidden="true">
       <div className="ind-sphere">
         <div className="ind-earth"><canvas ref={canvas} /></div>
-        <span className="ind-hyderabad" style={hyderabad()} />
+        <span className="ind-hyderabad" style={marker} />
       </div>
     </div>
   );

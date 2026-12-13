@@ -1,5 +1,6 @@
 .ind-globe {
-  --horizon-depth: calc(67px + clamp(42px, 4.5vw, 58px) + clamp(26px, 3vw, 43px) - 10px);
+  --lift: clamp(31px, 3.6vw, 46px);
+  --horizon-depth: calc(57px + clamp(42px, 4.5vw, 58px) + clamp(26px, 3vw, 43px) + var(--lift));
   position: absolute;
   inset-inline: calc(-1 * var(--gutter));
   bottom: calc(-1 * clamp(26px, 3vw, 43px));
@@ -7,7 +8,10 @@
   z-index: -2;
   overflow: hidden;
   pointer-events: none;
-  mask-image: linear-gradient(transparent, black 48px, black 62%, transparent 100%);
+  mask-image:
+    linear-gradient(transparent, black 48px, black 77%, transparent 100%),
+    radial-gradient(ellipse min(42vw, 295px) var(--lift) at 50% 52px, #0001, #0003 55%, black);
+  mask-composite: intersect;
 }
 
 .ind-sphere {
@@ -15,7 +19,7 @@
   top: 52px;
   left: 50%;
   translate: -50% 0;
-  width: clamp(540px, 101vw, 1250px);
+  width: clamp(540px, 101vw, 1130px);
   aspect-ratio: 1;
 }
 
@@ -32,9 +36,9 @@
   display: block;
   width: 100%;
   height: var(--horizon-depth);
-  opacity: .62;
-  filter: blur(.55px);
-  mask-image: radial-gradient(ellipse 110px 60px at 50% 27%, #0002, black);
+  opacity: .88;
+  filter: blur(.38px);
+  mask-image: radial-gradient(ellipse 105px 60px at 50% calc(var(--lift) + 34px), #0002, black);
 }
 
 .ind-hyderabad {
@@ -56,9 +60,9 @@
 @media (max-width: 680px) {
   .ind-globe {
     mask-image:
-      linear-gradient(transparent, black 48px, black 62%, transparent 100%),
+      linear-gradient(transparent, black 48px, black 71%, transparent 100%),
+      radial-gradient(ellipse 64vw var(--lift) at 50% 52px, #0001, #0003 66%, black),
       linear-gradient(to right, transparent, black 9%, black 91%, transparent);
-    mask-composite: intersect;
   }
   .ind-sphere { width: clamp(510px, 145vw, 770px); }
   .ind-earth canvas { filter: blur(.28px); }
