@@ -3,9 +3,11 @@
 import { useLayoutEffect } from "react";
 import gsap from "gsap";
 import Lenis from "lenis";
+import mountHeader from "./header-interactions";
 
 export default function PortfolioInteractions() {
   useLayoutEffect(() => {
+    const unmountHeader = mountHeader();
     function revealRole(hash = location.hash) {
       if (!/^#role-\d+$/.test(hash)) return;
       const role = document.getElementById(hash.slice(1));
@@ -40,6 +42,7 @@ export default function PortfolioInteractions() {
       };
     });
     return () => {
+      unmountHeader();
       companies.removeEventListener("click", onCompany);
       window.removeEventListener("hashchange", onHash);
       media.revert();

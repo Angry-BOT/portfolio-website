@@ -1,5 +1,5 @@
 import Globe from "./globe";
-import ThemeToggle from "./theme-toggle";
+import Header from "./header";
 import PortfolioIcon from "./portfolio-icon";
 import PortfolioInteractions from "./portfolio-interactions";
 import Walkthrough from "./walkthrough";
@@ -55,20 +55,9 @@ function Brand() {
   return <a className="brand" href="#home" aria-label="Shailesh Das, home">SD<span>.</span></a>;
 }
 
-function Header() {
-  return (
-    <header className="shell mast">
-      <Brand />
-      <nav aria-label="Portfolio"><a href="#work">Work</a><a href="#approach">Approach</a><a href="#about">About</a></nav>
-      <div className="utilities"><ThemeToggle /><a className="talk" href="#contact">Let’s talk <Arrow /></a></div>
-    </header>
-  );
-}
-
 function Hero() {
   return (
-    <div id="home" className="opening">
-      <Header />
+    <div className="opening">
       <section className="hero shell" aria-labelledby="title">
         <Globe />
         <div className="intro">
@@ -178,11 +167,7 @@ function Contact() {
         </div>
         <div className="signoff">
           <Brand />
-          <span>© 2026 Shailesh Das</span>
-          <details className="colophon">
-            <summary>Built with Codex</summary>
-            <p>I built this site with Codex, Next.js and GSAP. The globe draws dots along Natural Earth coastlines on a canvas, turns toward Hyderabad and comes to rest. The local time updates every minute.</p>
-          </details>
+          <span>© 2026 Shailesh Das · Built with Codex</span>
           <a href={linkedin}>LinkedIn <Arrow /></a>
           <a href={github}>GitHub <Arrow /></a>
           <a href="#home" aria-label="Back to top"><Arrow direction="up" /></a>
@@ -193,5 +178,13 @@ function Contact() {
 }
 
 export default function PortfolioPage() {
-  return <><a className="skip" href="#work">Skip to work</a><main><Hero /><Work /><Approach /><About /></main><Contact /><PortfolioInteractions /></>;
+  return (
+    <div id="home">
+      <a className="skip" href="#work">Skip to work</a>
+      <Header resumeUrl={resume} />
+      <main><Hero /><Work /><Approach /><About /></main>
+      <Contact />
+      <PortfolioInteractions />
+    </div>
+  );
 }
