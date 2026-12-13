@@ -6,10 +6,10 @@ import land from "./land.json";
 import "./globe.css";
 
 const rad = Math.PI / 180;
-// Offset the view so Hyderabad lands beside the portrait.
-const center = 50 * rad;
-const tilt = -3 * rad;
-const roll = -12 * rad;
+// Tilt the sphere so Hyderabad is visible along the upper horizon.
+const center = 43 * rad;
+const tilt = -48 * rad;
+const roll = -11 * rad;
 const sinTilt = Math.sin(tilt), cosTilt = Math.cos(tilt);
 
 function hyderabad() {
@@ -41,36 +41,11 @@ function continents() {
 function draw(ctx, points, angle) {
   const scale = ctx.canvas.width / 1000;
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
-  ctx.clearRect(0, 0, 1000, 1000);
+  const visibleHeight = 1000 * ctx.canvas.height / ctx.canvas.width;
+  ctx.clearRect(0, 0, 1000, visibleHeight);
   ctx.translate(500, 500);
   ctx.rotate(roll);
   const s = Math.sin(angle), c = Math.cos(angle);
-  ctx.strokeStyle = "rgba(104,150,203,.5)";
-  ctx.lineWidth = 0.85;
-  ctx.beginPath();
-  function line(latitude, longitude, meridian) {
-    let visible = false;
-    for (let i = -180; i <= 180; i += 2) {
-      const lat = meridian ? i * rad / 2 : latitude;
-      const lon = meridian ? longitude - angle : i * rad;
-      const z = Math.cos(lat) * Math.cos(lon);
-      if (z * cosTilt + Math.sin(lat) * sinTilt < 0) {
-        visible = false;
-        continue;
-      }
-      const x = Math.cos(lat) * Math.sin(lon) * 499;
-      const y = (z * sinTilt - Math.sin(lat) * cosTilt) * 499;
-      if (visible) ctx.lineTo(x, y);
-      else ctx.moveTo(x, y);
-      visible = true;
-    }
-  }
-  for (let i = -180; i < 180; i += 15) {
-    line(0, i * rad, true);
-    if (Math.abs(i) < 90) line(i * rad, 0, false);
-  }
-  ctx.stroke();
-
   const ink = ctx.createLinearGradient(-470, -200, 380, 460);
   ink.addColorStop(0, "#509cac");
   ink.addColorStop(.48, "#6985d9");
@@ -83,6 +58,7 @@ function draw(ctx, points, angle) {
     if (depth <= 0) continue;
     const x = (points[i] * c - points[i + 2] * s) * 498;
     const y = (z * sinTilt - points[i + 1] * cosTilt) * 498;
+    if (500 + x * Math.sin(roll) + y * Math.cos(roll) > visibleHeight + 2) continue;
     const r = 1.1 + .84 * depth;
     ctx.moveTo(x + r, y);
     ctx.arc(x, y, r, 0, 2 * Math.PI);
@@ -101,9 +77,14 @@ export default function Globe() {
     const view = { angle: center };
     const render = () => draw(context, points, view.angle);
     const resize = () => {
-      const size = Math.min(1800, Math.round(canvas.current.offsetWidth * Math.max(1.5, window.devicePixelRatio)));
-      if (size && (canvas.current.width !== size || canvas.current.height !== size)) {
-        canvas.current.width = canvas.current.height = size;
+      // Render only the strip of the sphere visible in the hero.
+      const { offsetWidth, offsetHeight } = canvas.current;
+      const ratio = Math.min(2, Math.max(1.5, window.devicePixelRatio));
+      const width = Math.min(2200, Math.round(offsetWidth * ratio));
+      const height = Math.round(width * offsetHeight / offsetWidth);
+      if (width && height && (canvas.current.width !== width || canvas.current.height !== height)) {
+        canvas.current.width = width;
+        canvas.current.height = height;
         render();
       }
     };
@@ -119,10 +100,9 @@ export default function Globe() {
       }
       gsap.timeline({ defaults: { ease: "power3.out" } })
         .fromTo(view, { angle: center - 2.65 }, { angle: center, duration: 2.45, onUpdate: render })
-        .from(".ind-earth", { scale: .94, opacity: 0, duration: 1.1 }, 0)
-        .from(".ind-orbit", { opacity: 0, duration: 1.2, stagger: .18 }, .3)
+        .from(".ind-earth", { y: 18, opacity: 0, duration: 1.1 }, 0)
         .from(".ind-hyderabad", { scale: 0, opacity: 0, duration: .55, ease: "back.out(1.8)" }, 1.85)
-        .from(canvas.current, { filter: "blur(0px)", opacity: .88, duration: 1, clearProps: "filter,opacity" }, 1.45);
+        .from(canvas.current, { filter: "blur(0px)", opacity: .96, duration: 1, clearProps: "filter,opacity" }, 1.45);
     }, globe.current);
     return () => {
       observer.disconnect();
@@ -133,8 +113,6 @@ export default function Globe() {
   return (
     <div ref={globe} className="ind-globe" aria-hidden="true">
       <div className="ind-sphere">
-        <div className="ind-orbit" />
-        <div className="ind-orbit ind-orbit-high" />
         <div className="ind-earth"><canvas ref={canvas} /></div>
         <span className="ind-hyderabad" style={hyderabad()} />
       </div>

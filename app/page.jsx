@@ -81,7 +81,7 @@ function Header() {
           <a href="#ind-about">About</a>
           <a href="#ind-contact">Contact</a>
         </div>
-        <a className="ind-quick-contact" href="#ind-contact" data-cursor-magnet inert><img src="/portfolio/shailesh-das-185966a.jpg" alt="" />{"Let’s talk "}<span aria-hidden="true">↗</span></a>
+        <a className="ind-quick-contact" href="#ind-contact" data-cursor-magnet inert><img src="/portfolio/shailesh-linkedin.jpg" alt="" />{"Let’s talk "}<span aria-hidden="true">↗</span></a>
         <BuildNotes />
         <ThemeToggle />
         <span className="ind-scroll-progress" aria-hidden="true" />
@@ -115,7 +115,7 @@ function Hero() {
       </div>
       <div className="ind-profile">
         <button type="button" className="ind-profile-trigger" aria-label="Shailesh Das, profile links" aria-expanded="false" aria-controls="ind-profile-links">
-          <img className="ind-portrait" src="/portfolio/shailesh-das-185966a.jpg" width="152" height="176" alt="" />
+          <img className="ind-portrait" src="/portfolio/shailesh-linkedin.jpg" width="152" height="176" alt="" />
           <span className="ind-online" aria-hidden="true"></span>
         </button>
         <div className="ind-profile-links" id="ind-profile-links" inert>
