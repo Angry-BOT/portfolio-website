@@ -29,7 +29,7 @@ const buildNotes = [
   {
     title: "Build and animate",
     icon: "sensor",
-    copy: "Codex built the Next.js site with GSAP’s Core, Timeline, and Plugins skills. ScrollTrigger, SplitText, and ScrambleText drive the motion, and Lenis smooths scrolling.",
+    copy: "Codex built the Next.js site with GSAP’s Core, Timeline, and Plugins skills. ScrollTrigger and ScrambleText animate the content while the browser handles scrolling.",
   },
   {
     title: "Review and publish",
@@ -52,7 +52,7 @@ function BuildNotes() {
         <span className="ind-build-trigger-short" aria-hidden="true">Build</span>
       </summary>
       <div className="ind-build-flyout">
-        <section className="ind-build-panel" aria-labelledby="ind-build-title" tabIndex={0} data-lenis-prevent>
+        <section className="ind-build-panel" aria-labelledby="ind-build-title" tabIndex={0}>
           <h2 id="ind-build-title">How I built this site</h2>
           <ol className="ind-build-steps">
             {buildNotes.map(({ title, icon, copy }) => (

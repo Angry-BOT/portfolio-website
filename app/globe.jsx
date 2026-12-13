@@ -11,6 +11,7 @@ const center = 60 * rad;
 const tilt = -43 * rad;
 const roll = 8 * rad;
 const sinTilt = Math.sin(tilt), cosTilt = Math.cos(tilt);
+const sinRoll = Math.sin(roll), cosRoll = Math.cos(roll);
 
 function projectHyderabad() {
   const lat = 17.385 * rad, lon = 78.487 * rad - center;
@@ -24,8 +25,8 @@ function projectHyderabad() {
 
 const city = projectHyderabad();
 const marker = {
-  left: 50 + (city.x * Math.cos(roll) - city.y * Math.sin(roll)) / 10 + "%",
-  top: 50 + (city.x * Math.sin(roll) + city.y * Math.cos(roll)) / 10 + "%",
+  left: 50 + (city.x * cosRoll - city.y * sinRoll) / 10 + "%",
+  top: 50 + (city.x * sinRoll + city.y * cosRoll) / 10 + "%",
 };
 
 // Uniform surface spacing keeps the dots separate near the poles.
@@ -65,7 +66,7 @@ function draw(ctx, points, angle) {
     if (depth <= 0) continue;
     const x = (points[i] * c - points[i + 2] * s) * 498;
     const y = (z * sinTilt - points[i + 1] * cosTilt) * 498;
-    if (500 + x * Math.sin(roll) + y * Math.cos(roll) > visibleHeight + 2) continue;
+    if (500 + x * sinRoll + y * cosRoll > visibleHeight + 2) continue;
     const r = 1.1 + .84 * depth;
     ctx.moveTo(x + r, y);
     ctx.arc(x, y, r, 0, 2 * Math.PI);
@@ -82,16 +83,24 @@ export default function Globe() {
     if (!context) return;
     const points = continents();
     const view = { angle: center };
-    const render = () => draw(context, points, view.angle);
+    let lastAngle;
+    const render = () => {
+      // Skip subpixel changes during the slow end of the rotation.
+      if (view.angle !== center && Math.abs(lastAngle - view.angle) * context.canvas.width < 1) return;
+      lastAngle = view.angle;
+      draw(context, points, view.angle);
+    };
     const resize = () => {
       // Render only the strip of the sphere visible in the hero.
       const { offsetWidth, offsetHeight } = canvas.current;
-      const ratio = Math.min(2, Math.max(1.5, window.devicePixelRatio));
-      const width = Math.min(2200, Math.round(offsetWidth * ratio));
+      if (!offsetWidth || !offsetHeight) return;
+      const ratio = Math.min(2, window.devicePixelRatio);
+      const width = Math.min(1800, Math.round(offsetWidth * ratio));
       const height = Math.round(width * offsetHeight / offsetWidth);
       if (width && height && (canvas.current.width !== width || canvas.current.height !== height)) {
         canvas.current.width = width;
         canvas.current.height = height;
+        lastAngle = undefined;
         render();
       }
     };
@@ -100,16 +109,31 @@ export default function Globe() {
     observer.observe(canvas.current);
     const media = gsap.matchMedia();
     media.add({ motion: "(prefers-reduced-motion: no-preference)", reduced: "(prefers-reduced-motion: reduce)" }, ({ conditions }) => {
-      if (!conditions.motion) {
+      if (!conditions.motion || location.hash || scrollY > 80) {
         view.angle = center;
-        render();
+        if (lastAngle !== center) render();
         return;
       }
-      gsap.timeline({ defaults: { ease: "power3.out" } })
-        .fromTo(view, { angle: center - 2.65 }, { angle: center, duration: 2.45, onUpdate: render })
-        .from(".ind-earth", { y: 18, opacity: 0, duration: 1.1 }, 0)
-        .from(".ind-hyderabad", { scale: 0, opacity: 0, duration: .55, ease: "back.out(1.8)" }, 1.85)
-        .from(canvas.current, { filter: "blur(0px)", opacity: .96, duration: 1, clearProps: "filter,opacity" }, 1.45);
+      const onScroll = () => {
+        if (scrollY <= 80) return;
+        window.removeEventListener("scroll", onScroll);
+        intro.timeScale(3);
+      };
+      const visibility = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting && entry.boundingClientRect.bottom <= 0) intro.progress(1);
+      });
+      const stopListening = () => {
+        window.removeEventListener("scroll", onScroll);
+        visibility.disconnect();
+      };
+      const intro = gsap.timeline({ defaults: { ease: "power3.out" }, onComplete: stopListening })
+        .fromTo(view, { angle: center - 2.65 }, { angle: center, duration: 1.55, ease: "power2.out", onUpdate: render })
+        .from(".ind-earth", { y: 14, opacity: 0, duration: .65 }, 0)
+        .from(".ind-hyderabad", { scale: 0, opacity: 0, duration: .34, ease: "back.out(1.5)" }, 1.4)
+        .from(canvas.current, { opacity: .96, duration: .46, clearProps: "opacity" }, 1.05);
+      visibility.observe(globe.current);
+      window.addEventListener("scroll", onScroll, { passive: true });
+      return stopListening;
     }, globe.current);
     return () => {
       observer.disconnect();

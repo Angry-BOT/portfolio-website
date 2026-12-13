@@ -1,15 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
 import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
-import Lenis from "lenis";
 import mountPortfolioCursor from "./portfolio-cursor";
 
 export default function PortfolioInteractions() {
-  useEffect(() => mountPortfolio(document.getElementById("sd-indigo")), []);
+  useLayoutEffect(() => mountPortfolio(document.getElementById("sd-indigo")), []);
   return null;
 }
 
@@ -21,7 +19,7 @@ function mountPortfolio(root) {
   };
   const find = selector => root.querySelector(selector);
   const motion = gsap;
-  motion.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin);
+  motion.registerPlugin(ScrollTrigger, ScrambleTextPlugin);
   const unmountCursor = mountPortfolioCursor(root);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const fine = matchMedia("(hover: hover) and (pointer: fine)");
@@ -51,12 +49,22 @@ function mountPortfolio(root) {
 
   let scrollFrame = 0;
   let activeHash;
+  let compactAt, endAt;
+  // Cache the section offsets until the layout changes.
+  function measureHeader() {
+    const y = scrollY;
+    const offset = head.offsetHeight + 22;
+    for (const target of navTargets) {
+      target.start = target.section.getBoundingClientRect().top + y - offset;
+    }
+    compactAt = hero.getBoundingClientRect().bottom + y - Math.min(innerHeight * .48, 360);
+    endAt = document.documentElement.scrollHeight - innerHeight - 32;
+    scheduleHeader();
+  }
   function updateHeader() {
     scrollFrame = 0;
-    const atEnd = document.documentElement.scrollHeight - innerHeight - scrollY <= 32;
-    const activeTarget = atEnd ? navTargets.at(-1) : navTargets.findLast(({ section }) =>
-      section.getBoundingClientRect().top <= head.offsetHeight + 22
-    );
+    const y = scrollY;
+    const activeTarget = y >= endAt ? navTargets.at(-1) : navTargets.findLast(target => y >= target.start);
     if (activeTarget?.hash !== activeHash) {
       activeHash = activeTarget?.hash;
       navLinks.forEach(link => {
@@ -65,7 +73,7 @@ function mountPortfolio(root) {
       });
     }
 
-    const compact = !mobileHeader.matches && hero.getBoundingClientRect().bottom < Math.min(innerHeight * .48, 360);
+    const compact = !mobileHeader.matches && y > compactAt;
     if (compact === head.classList.contains("is-compact") || (!mobileHeader.matches && head.querySelector(":focus-visible"))) return;
     head.classList.toggle("is-compact", compact);
     nav.inert = compact;
@@ -82,11 +90,13 @@ function mountPortfolio(root) {
     if (!scrollFrame) scrollFrame = requestAnimationFrame(updateHeader);
   }
   listen(window,"scroll", scheduleHeader, {passive:true});
-  listen(window,"resize", scheduleHeader, {passive:true});
+  const layout = new ResizeObserver(measureHeader);
+  for (const element of [root, head, ...find("main").children]) layout.observe(element);
+  listen(window,"resize", measureHeader, {passive:true});
   listen(window,"hashchange", scheduleHeader);
   listen(document,"scrollend", scheduleHeader);
   listen(head,"focusout", scheduleHeader);
-  updateHeader();
+  measureHeader();
   function showName(show) {
     if (!head.classList.contains("is-compact")) return;
     head.classList.toggle("show-name", show);
@@ -281,13 +291,12 @@ function mountPortfolio(root) {
     const bounds = index.getBoundingClientRect();
     const previewWidth = preview.offsetWidth;
     const previewHeight = preview.offsetHeight;
-    const rowBounds = row.getBoundingClientRect();
     const x = event
       ? motion.utils.clamp(0, Math.max(0, bounds.width - previewWidth), event.clientX - bounds.left + 24)
       : bounds.width - previewWidth;
     const y = event
       ? motion.utils.clamp(-80, Math.max(-80, bounds.height - previewHeight), event.clientY - bounds.top - previewHeight * .78)
-      : rowBounds.top - bounds.top - previewHeight - 8;
+      : row.getBoundingClientRect().top - bounds.top - previewHeight - 8;
 
     if (immediate || !event) {
       if (moveX) {
@@ -407,16 +416,13 @@ function mountPortfolio(root) {
   const originalLabels = new Map(labels);
   const decoded = new WeakSet();
   const decodeVars = label => ({
-    scrambleText: { text: originalLabels.get(label), chars: "01+-", speed: .52, revealDelay: .09 },
-    duration: .66,
+    scrambleText: { text: originalLabels.get(label), chars: "01+-", speed: .65, revealDelay: .035 },
+    duration: .42,
     ease: "none",
   });
   media.add("(prefers-reduced-motion: no-preference)", context => {
     const interact = new AbortController();
     const options = { signal: interact.signal };
-    const lenis = new Lenis({ autoRaf: true, lerp: .15, syncTouch: false });
-    lenis.on("scroll", ScrollTrigger.update);
-
     listen(root, "click", event => {
       if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const link = event.target instanceof Element && event.target.closest("a[href^='#']");
@@ -428,48 +434,49 @@ function mountPortfolio(root) {
       if (location.hash !== link.hash) history.pushState(null, "", link.hash);
       openLinkedDetails(link.hash);
       target.focus({ preventScroll: true });
-      lenis.resize();
-      lenis.scrollTo(target, { duration: .8 });
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
     }, options);
-    listen(window, "popstate", () => lenis.scrollTo(window.scrollY, { immediate: true }), options);
 
     if (!introduced) {
       introduced = true;
       hero.classList.add("is-entering");
-      motion.timeline({
+      const intro = motion.timeline({
         defaults: { ease: "power3.out", clearProps: "transform,opacity" },
         onComplete: () => hero.classList.remove("is-entering"),
       })
-        .addLabel("headline", .10)
+        .addLabel("headline", .05)
         .from(".ind-profile", { opacity: .64, scale: .93, y: 12, duration: .48 }, 0)
         .from(".ind-intro", { opacity: .52, y: 9, duration: .38 }, .07)
         .to(introLabel, decodeVars(introLabel), .08)
-        .from(".ind-hero-object", { opacity: 0, y: 17, scale: .73, duration: .76, stagger: .13 }, .13)
+        .from(".ind-hero-object", { opacity: 0, y: 14, scale: .8, duration: .55, stagger: .08 }, .09)
         .from("#ind-title b .ind-letter", {
-          opacity: .33, yPercent: 80, duration: .63, stagger: .022, ease: "power4.out",
+          opacity: .4, yPercent: 70, duration: .48, stagger: .016, ease: "power3.out",
         }, "headline")
         .from("#ind-title em .ind-letter", {
-          opacity: .36, yPercent: 88, rotation: -6, duration: .70,
-          stagger: { amount: .27, from: "center" }, ease: "power4.out",
-        }, "headline+=.18")
-        .from(".ind-summary,.ind-hero-action", { opacity: .55, y: 11, duration: .45, stagger: .075 }, "headline+=.39");
+          opacity: .4, yPercent: 75, rotation: -5, duration: .53,
+          stagger: { amount: .18, from: "center" }, ease: "power3.out",
+        }, "headline+=.12")
+        .from(".ind-summary,.ind-hero-action", { opacity: .65, y: 9, duration: .37, stagger: .055 }, "headline+=.26");
+      listen(window, "scroll", () => intro.timeScale(2.5), { ...options, once: true, passive: true });
     }
 
-    motion.timeline({
-      defaults: { ease: "none" },
-      scrollTrigger: { trigger: root, start: 0, end: "max", scrub: .62 },
-    })
-      .to(".ind-page-wash", { xPercent: -4.5, yPercent: 1.4, duration: .30 })
-      .to(".ind-page-wash", { xPercent: 1.7, yPercent: 3.8, duration: .37 })
-      .to(".ind-page-wash", { xPercent: -5.5, yPercent: 1.2, duration: .33 })
-      .to(".ind-scroll-progress", { scaleX: 1, duration: 1 }, 0);
+    if (!CSS.supports("animation-timeline: scroll(root block)")) {
+      motion.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: { trigger: root, start: 0, end: "max", scrub: true },
+      })
+        .to(".ind-page-wash", { xPercent: -4.5, yPercent: 1.4, duration: .30 })
+        .to(".ind-page-wash", { xPercent: 1.7, yPercent: 3.8, duration: .37 })
+        .to(".ind-page-wash", { xPercent: -5.5, yPercent: 1.2, duration: .33 })
+        .to(".ind-scroll-progress", { scaleX: 1, duration: 1 }, 0);
+    }
 
     motion.to(".ind-hero-object img", {
       yPercent: index => index === 0 ? -30 : 28,
       rotation: index => index === 0 ? -12 : 13,
       opacity: .30,
       ease: "none",
-      scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: .65 },
+      scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true },
     });
 
     if (fine.matches) {
@@ -505,7 +512,7 @@ function mountPortfolio(root) {
       if (label === introLabel || decoded.has(label)) return;
       ScrollTrigger.create({
         trigger: label,
-        start: "clamp(top 93%)",
+        start: "clamp(top 97%)",
         once: true,
         onEnter: () => context.decodeLabel(label),
       });
@@ -514,7 +521,7 @@ function mountPortfolio(root) {
     const evidence = find(".ind-evidence-highlight");
     motion.fromTo(evidence, { "--evidence-progress": 0 }, {
       "--evidence-progress": 1, ease: "none",
-      scrollTrigger: { trigger: evidence, start: "top 89%", end: "top 67%", scrub: .25 },
+      scrollTrigger: { trigger: evidence, start: "top 93%", end: "top 74%", scrub: true },
     });
     document.fonts.ready.then(() => {
       if (!interact.signal.aborted) ScrollTrigger.refresh(true);
@@ -528,7 +535,8 @@ function mountPortfolio(root) {
         .to(glyph,{x:0,y:0,rotate:0,filter:"blur(0px)",duration:.39,ease:"back.out(1.45)"});
     });
     root.querySelectorAll(".ind-letter").forEach(slot=>listen(slot,"pointerenter",event=>{
-      if(event.pointerType==="mouse"&&fine.matches)context.letter(slot,event.clientX<slot.getBoundingClientRect().left+slot.offsetWidth/2?1:-1);
+      if (event.pointerType !== "mouse" || !fine.matches || ScrollTrigger.isScrolling()) return;
+      context.letter(slot, event.clientX < slot.getBoundingClientRect().left + slot.offsetWidth / 2 ? 1 : -1);
     },options));
     find(".ind-footer-title").addEventListener("focus",event=>{
       if(event.currentTarget.matches(":focus-visible")) Array.from(event.currentTarget.querySelectorAll(".ind-letter")).slice(0,5).forEach((slot,i)=>context.letter(slot,i%2===0?1:-1));
@@ -539,31 +547,28 @@ function mountPortfolio(root) {
       const footerTitle = heading.querySelector(".ind-footer-title");
       if (footerTitle) {
         motion.timeline({ defaults: { ease: "power3.out", clearProps: "transform,opacity" } })
-          .from(footerTitle.children, { opacity: .46, y: 22, stagger: .10, duration: .62 }, 0)
+          .from(footerTitle.children, { opacity: .55, y: 16, stagger: .065, duration: .44 }, 0)
           .from(footer.querySelectorAll(".ind-footer-object"), {
             opacity: 0, scale: .74, y: 23, x: index => index === 0 ? -17 : 17,
-            stagger: .12, duration: .83, ease: "back.out(1.32)",
-          }, .08)
+            stagger: .08, duration: .56, ease: "back.out(1.2)",
+          }, .04)
           .from(footer.querySelectorAll(".ind-footer-glint"), {
-            opacity: 0, scale: .38, duration: .42, stagger: .11,
-          }, .40);
+            opacity: 0, scale: .38, duration: .32, stagger: .07,
+          }, .22);
         return;
       }
 
-      const split = SplitText.create(heading, {
-        type: "words", tag: "span", wordsClass: "ind-reveal-word", mask: "words",
-      });
+      // Reuse the two typeset phrases so line wrapping never changes mid-scroll.
       const reveal = motion.timeline({
-        defaults: { ease: "power3.out" },
-        onComplete: () => split.revert(),
-      }).from(split.words, {
-        opacity: .52, yPercent: 46, duration: .61, stagger: .052,
+        defaults: { ease: "power3.out", clearProps: "transform,opacity" },
+      }).from(heading.children, {
+        opacity: .55, y: 16, duration: .43, stagger: .065,
       });
 
       if (heading.id === "ind-about-title") {
         reveal.from(".ind-introduction-copy p", {
-          opacity: .58, y: 15, duration: .51, stagger: .11, clearProps: "transform,opacity",
-        }, .19);
+          opacity: .67, y: 10, duration: .38, stagger: .06,
+        }, .08);
       }
     });
 
@@ -571,25 +576,24 @@ function mountPortfolio(root) {
       if (revealed.has(heading)) return;
       ScrollTrigger.create({
         trigger: heading,
-        start: "clamp(top 89%)",
+        start: "clamp(top 96%)",
         once: true,
         onEnter: () => context.rise(heading),
       });
     });
 
     context.add("riseDetails", elements => motion.from(elements, {
-      opacity: .6, y: 12, stagger: .063, duration: .47,
+      opacity: .65, y: 9, stagger: .04, duration: .34,
       ease: "power3.out", clearProps: "transform,opacity",
     }));
     ScrollTrigger.batch(root.querySelectorAll(".ind-project-row strong, .ind-field-metric strong"), {
-      start: "clamp(top 92%)",
+      start: "clamp(top 96%)",
       once: true,
       onEnter: elements => context.riseDetails(elements),
     });
 
     return () => {
       interact.abort();
-      lenis.destroy();
       originalLabels.forEach((text, label) => { label.textContent = text; });
       hero.classList.remove("is-entering");
       clearProfileAnimation();
@@ -602,6 +606,7 @@ function mountPortfolio(root) {
   return () => {
     delete root.dataset.interactive;
     listeners.abort();
+    layout.disconnect();
     cancelAnimationFrame(scrollFrame);
     media.revert();
     unmountCursor();

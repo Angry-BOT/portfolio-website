@@ -315,7 +315,6 @@
 #sd-indigo .ind-introduction-copy a{color:var(--accent);font-weight:650;text-decoration-thickness:1px}
 #sd-indigo [data-text-reveal]>:is(span,em){display:inline-block}
 #sd-indigo [data-text-reveal]>em{margin-inline-start:.07em}
-#sd-indigo .ind-reveal-word-mask{overflow-clip-margin:.13em}
 #sd-indigo .ind-capabilities{padding-block:clamp(45px,7vw,90px)}
 #sd-indigo .ind-capabilities h2,#sd-indigo .ind-project-index h2{font-size:clamp(40px,6vw,78px);font-weight:500;letter-spacing:-.065em;line-height:1}
 #sd-indigo .ind-mint img{position:absolute;right:-10%;bottom:-11%;width:91%;height:auto;border-radius:14px;transform:rotate(-5deg);box-shadow:0 20px 30px #1a3c4770;pointer-events:none}
@@ -781,6 +780,23 @@
 #sd-indigo .ind-scroll-progress{
   position:absolute;pointer-events:none;inset-inline:20px;bottom:0;height:2px;border-radius:100px;
   background:var(--guide);opacity:.58;transform-origin:left;transform:scaleX(0)
+}
+@keyframes ind-page-drift {
+  from { transform: translate(0, 0) }
+  30% { transform: translate(-4.5%, 1.4%) }
+  67% { transform: translate(1.7%, 3.8%) }
+  to { transform: translate(-5.5%, 1.2%) }
+}
+@keyframes ind-reading-progress {
+  from { transform: scaleX(0) }
+  to { transform: scaleX(1) }
+}
+@supports (animation-timeline: scroll(root block)) {
+  @media (prefers-reduced-motion: no-preference) {
+    #sd-indigo .ind-page-wash { animation: ind-page-drift auto linear both }
+    #sd-indigo .ind-scroll-progress { animation: ind-reading-progress auto linear both }
+    #sd-indigo :is(.ind-page-wash, .ind-scroll-progress) { animation-timeline: scroll(root block) }
+  }
 }
 @media(max-width:680px){
   #sd-indigo .ind-hero-object{width:clamp(53px,16vw,86px)}

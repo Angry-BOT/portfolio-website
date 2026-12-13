@@ -47,7 +47,6 @@ export default function mountPortfolioCursor(root) {
     });
     let pressed = false;
     let pointer = null;
-    let scrollFrame = 0;
 
     function resizeRing(mode) {
       const [scaleX, scaleY, caption] = modes[mode];
@@ -69,6 +68,8 @@ export default function mountPortfolioCursor(root) {
         return;
       }
 
+      const magnet = target.closest("[data-cursor-magnet]");
+      const box = magnet?.getBoundingClientRect();
       const previous = root.dataset.cursorMode;
       const mode = pointerMode(target);
       if (previous !== mode) {
@@ -76,8 +77,6 @@ export default function mountPortfolioCursor(root) {
         resizeRing(mode);
       }
 
-      const magnet = target.closest("[data-cursor-magnet]");
-      const box = magnet?.getBoundingClientRect();
       const followLeft = box ? x + pull((box.left + box.width / 2 - x) * .25) : x;
       const followTop = box ? y + pull((box.top + box.height / 2 - y) * .25) : y;
 
@@ -102,8 +101,7 @@ export default function mountPortfolioCursor(root) {
       track(event.target, x, y);
     }
 
-    function trackScroll() {
-      scrollFrame = 0;
+    function syncAfterScroll() {
       if (pointer) {
         const { x, y } = pointer;
         track(document.elementFromPoint(x, y), x, y);
@@ -130,16 +128,16 @@ export default function mountPortfolioCursor(root) {
     window.addEventListener("pointerup", event => setPressed(event, false), options);
     window.addEventListener("pointercancel", hide, options);
     window.addEventListener("blur", hide, options);
-    window.addEventListener("scroll", () => {
-      if (pointer && !scrollFrame) scrollFrame = requestAnimationFrame(trackScroll);
-    }, options);
+    // Boundary events handle links passing under a stationary pointer. Only
+    // hit-test once at rest to recenter the magnetic ring on its final target.
+    root.addEventListener("pointerover", move, options);
+    document.addEventListener("scrollend", syncAfterScroll, options);
     window.addEventListener("keydown", event => {
       if (event.key === "Tab") hide();
     }, options);
 
     return () => {
       listeners.abort();
-      cancelAnimationFrame(scrollFrame);
       hide();
     };
   }, root);
