@@ -3,18 +3,13 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
 function Train() {
-  return <svg viewBox="0 0 102 22" className="train" shapeRendering="crispEdges" aria-hidden="true">
-    {[0, 50].map(offset => <g key={offset} transform={"translate(" + offset + ",0)"}>
-      <path fill="#15132e" d="M0 4h2V2h6V0h26v2h9v2h3v3h2v5h2v7h-5v3h-8v-2H13v2H5v-3H0z" />
-      <path fill="#d3d5ec" d="M2 4h40v2h2v2h2v5h2v4H2z"/>
-      <path fill="#9f99c1" d="M6 3h30v1H6zM2 15h46v2H2z"/>
-      <path fill="#f56153" d="M2 12h45v2H2z"/>
-      <path fill="#191c43" d="M2 6h42v2h2v4H2z"/>
-      <path fill="#53bed8" d="M39 7h4v2h2v2h-6z"/>
-      {[4, 11, 23, 30].map(x => <path key={x} fill="var(--windows, #ffd593)" d={"M" + x + " 7h5v4h-5z"}/>)}
-      <path fill="#5d6489" d="M17 5h5v12h-5z" />
-      <path fill="#fff7c3" d="M18 7h3v5h-3zM44 14h4v2h-4z"/>
-    </g>)}
+  return <svg viewBox="0 0 24 28" className="train" shapeRendering="crispEdges" aria-hidden="true">
+    <path fill="#25242a" d="M7 0h10v2h3v2h2v18h-3v2h2v2h2v2h-5v-2H6v2H1v-2h2v-2h2v-2H2V4h2V2h3z"/>
+    <path fill="#d8d9d5" d="M4 5h2V4h12v1h2v14h-2v2H6v-2H4z"/>
+    <path fill="#373f49" d="M5 7h14v7H5z"/>
+    <path fill="#9ac7cc" d="M6 8h5v5H6zm7 0h5v5h-5z"/>
+    <path fill="#dd6846" d="M4 15h16v4H4z"/>
+    <path fill="#fff8c8" d="M5 16h3v2H5zm11 0h3v2h-3zM8 5h8v1H8z"/>
   </svg>;
 }
 
@@ -22,50 +17,53 @@ export default function Metro({ stops, children }) {
   const [current, setCurrent] = useState(0);
   const journey = useRef(null);
   useLayoutEffect(() => {
-    const articles = [...journey.current.querySelectorAll("article")];
-    const rail = journey.current.querySelector(".station");
-    const stacked = matchMedia("(max-width:820px) and (min-height:620px)");
-    let line;
+    const section = journey.current;
+    const articles = [...section.querySelectorAll("article")];
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const root = document.documentElement;
+    let offsets;
     const update = () => {
-      const index = articles.findLastIndex(el => el.getBoundingClientRect().top <= line);
-      const stop = Math.max(0, index);
-      articles.forEach((el, i) => el.classList.toggle("current", i === stop));
+      const distance = innerHeight * .40 - section.getBoundingClientRect().top;
+      const stop = Math.max(0, offsets.findLastIndex(y => y <= distance + 30));
+      const y = motion.matches || root.hasAttribute("data-paused")
+        ? offsets[stop] : Math.max(0, Math.min(distance, offsets.at(-1)));
+      section.style.setProperty("--travel", y + "px");
+      articles.forEach((el,i) => el.classList.toggle("current", i === stop));
       setCurrent(stop);
     };
     const measure = () => {
-      line = stacked.matches
-        ? parseFloat(getComputedStyle(rail).top) + rail.offsetHeight + 92
-        : innerHeight * .47;
+      offsets = articles.map(a => a.offsetTop);
+      section.style.setProperty("--route", offsets.at(-1) + "px");
+      measureStops();
       update();
     };
+    function measureStops() {
+      section.querySelectorAll("nav a").forEach((el,i) => { el.style.top = offsets[i] + "px"; });
+    }
     measure();
     const resize = new ResizeObserver(measure);
-    resize.observe(journey.current);
-    resize.observe(rail);
+    articles.forEach(a => resize.observe(a));
+    const paused = new MutationObserver(update);
+    paused.observe(root, {attributes: true, attributeFilter: ["data-paused"]});
+    motion.addEventListener("change", update);
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", measure);
     return () => {
       resize.disconnect();
+      paused.disconnect();
+      motion.removeEventListener("change", update);
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", measure);
     };
   }, []);
 
-  return <div ref={journey} className="journey" style={{"--stop": current}}>
-    <div className="station">
-      <div className="metro-art">
-        <div className="skyline" />
-        <div className="tracks"><Train /></div>
-        <div className="destination" key={current}>
-          <span>Stop 0{current + 1}</span> {stops[current].company}
-        </div>
-      </div>
-      <nav aria-label="Career stops">
-        {stops.map(({id, company, year}, i) =>
-          <a key={id} href={"#ind-company-" + id} aria-label={year + " " + company}
-            aria-current={current === i ? "step" : undefined}>{year}</a>)}
-      </nav>
-    </div>
+  return <div ref={journey} className="journey">
+    <nav aria-label="Career stops">
+      {stops.map(({id, company, year}, i) =>
+        <a key={id} href={"#ind-company-" + id} aria-label={year + " " + company}
+          aria-current={current === i ? "step" : undefined}><span>{year}</span></a>)}
+      <Train />
+    </nav>
     <div className="companies">{children}</div>
   </div>;
 }

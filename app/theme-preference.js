@@ -17,5 +17,5 @@ export const initializeTheme = `(() => {
   document.documentElement.dataset.portfolioTheme =
     saved === "light" || saved === "dark"
       ? saved
-      : "dark";
+      : "light";
 })();`;

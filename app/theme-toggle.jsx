@@ -29,7 +29,7 @@ export default function ThemeToggle() {
   const override = useRef(null);
   const animation = useRef(null);
   const transition = useRef(null);
-  const [dark, setDark] = useState(true);
+  const [dark, setDark] = useState(false);
 
   function applyTheme(mode) {
     document.documentElement.dataset.portfolioTheme = mode;
@@ -47,7 +47,7 @@ export default function ThemeToggle() {
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     const syncSystem = () => {
       stopReveal();
-      applyTheme(override.current ?? "dark");
+      applyTheme(override.current ?? "light");
     };
     const syncStorage = event => {
       if (event.key !== themeStorageKey && event.key !== null) return;
