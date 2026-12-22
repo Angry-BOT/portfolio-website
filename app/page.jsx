@@ -1,9 +1,10 @@
 import Horizon from "./horizon";
+import HeroPortrait from "./hero-portrait";
 import ProjectPreview from "./project-preview";
 import Rink from "./lake";
 import Metro from "./metro";
 import CareerFields from "./career-fields";
-import { Controls, Companion, MotionButton } from "./portfolio-interactions";
+import { Controls, Companion, MotionButton, RoleLabel } from "./portfolio-interactions";
 import HyderabadTime from "./hyderabad-time";
 import PortfolioIcon from "./portfolio-icon";
 import { Pixel, Sprite } from "./pixels";
@@ -93,7 +94,8 @@ function Heading({ lead, end }) {
 function Hero() {
   return <section className="hero" id="ind-home" aria-labelledby="intro">
     <div className="wrap intro">
-      <div className="eyebrow"><Pixel name="heart" />Software Engineer</div>
+      <HeroPortrait />
+      <RoleLabel />
       <h1 id="intro" aria-label="Software for real workflows.">
         <TypeLine start={0}>Software for</TypeLine>
         <TypeLine start={10}>real workflows.</TypeLine>
@@ -141,6 +143,22 @@ function About() {
   </section>;
 }
 
+const marks = {
+  highradius: ["/assets/hrc-logo.svg", 190, 41, 37],
+  adp: ["/assets/adp-logo.svg", 70, 32, 70],
+  meltwater: ["/assets/mw-logo.svg", 327.2, 37.8, 90],
+  tmus: ["/portfolio/t-mobile-wordmark-c7e128b.png", 300, 61, 50],
+};
+
+function EmployerMark({ id }) {
+  const [href, width, height, markWidth] = marks[id];
+  return <svg aria-hidden="true" className={"employer-mark " + id} viewBox={`0 0 ${markWidth} ${height}`}>
+    <svg width={markWidth} height={height} overflow="hidden">
+      <image href={href} width={width} height={height} />
+    </svg>
+  </svg>;
+}
+
 function Experience() {
   const route = employers.toReversed();
   return <section className="wrap chapter" id="experience">
@@ -148,10 +166,10 @@ function Experience() {
     <Heading lead="Where I’ve" end="worked." />
     <p className="story-line" data-enter>I started by predicting when customers would pay. Today, I build agents that help testers find what broke after a release.</p>
     <Metro stops={route.map(({ id, company, year }) => ({ id, company, year }))}>
-      {route.map(({ company, id, role, dates, description, earlier }, index) => (
+      {route.map(({ company, id, role, dates, description, earlier }) => (
         <article key={id} id={"ind-company-" + id} tabIndex={-1}>
           <div className="company-title">
-            <span className="stop-number">0{index + 1}</span>
+            <EmployerMark id={id} />
             <h3><a href={"#ind-company-" + id}>{company}</a></h3>
           </div>
           <div className="role">
@@ -182,7 +200,7 @@ function Projects() {
           <a className="project" href={href}>
             <span className="stop-number">0{index+1}</span>
             <div><h3>{name}</h3><p>{result}</p></div>
-            <span className="kind">{type}</span>
+            <span className="kind"><PortfolioIcon name={icon} />{type}</span>
             <Pixel name="arrow" />
             <ProjectPreview icon={icon} />
           </a>
@@ -212,7 +230,7 @@ function Contact() {
       </nav>
       <nav aria-label="Connect">
         <h2>Connect</h2>
-        {contactLinks.map(({ label, href }) => <a key={label} href={href}>{label}</a>)}
+        {contactLinks.map(({ label, href, icon }) => <a key={label} href={href}><PortfolioIcon name={icon} />{label}</a>)}
       </nav>
       <div id="contact">
         <h2>04 / Contact</h2>

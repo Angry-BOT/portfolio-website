@@ -58,6 +58,28 @@ function SoundButton() {
   </button>;
 }
 
+function RoleLetters({ children }) {
+  return [...children].map((letter, i) => (
+    <span key={i} style={{ "--n": i, "--hop": (i % 2 ? 1 : -1) * (10 + i % 4 * 6) + "px" }}>{letter}</span>
+  ));
+}
+
+export function RoleLabel() {
+  const [take, replay] = useState(0);
+  return <button type="button" className="eyebrow role-label" onClick={() => replay(n => n + 1)}
+    aria-label="AI Engineer. Replay title animation" title="Replay title animation">
+    <Pixel name="heart" />
+    <span className="role-take" key={take} aria-hidden="true">
+      <span className="role-before"><RoleLetters>Software Engineer</RoleLetters></span>
+      <svg viewBox="0 0 180 21" preserveAspectRatio="none" className="scratch">
+        <path d="M3 14Q74 2 176 6L14 15Q76 4 171 12" pathLength="1" />
+      </svg>
+      <span className="stamp">Nah!</span>
+      <span className="role-after"><RoleLetters>AI Engineer</RoleLetters></span>
+    </span>
+  </button>;
+}
+
 export function Controls() {
   const [menu, setMenu] = useState(false);
   const [active, setActive] = useState("ind-home");

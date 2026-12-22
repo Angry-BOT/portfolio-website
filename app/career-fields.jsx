@@ -1,37 +1,46 @@
+import PortfolioIcon from "./portfolio-icon";
+
 const engineering = [
-  "Enterprise payroll",
-  "Influencer marketing",
-  "Agentic QA",
+  { name: "Enterprise payroll", icon: "architecture" },
+  { name: "Influencer marketing", icon: "work" },
+  { name: "Agentic QA", icon: "review" },
 ];
 
 const ai = [
-  "Claude Agent SDK",
-  "LangChain",
-  "LangGraph",
-  "Harness engineering",
-  "Kubernetes (K8s)",
-  "System design",
-  "Human-in-the-loop workflows",
+  { name: "Claude Agent SDK", logo: "claude" },
+  { name: "LangChain", logo: "langchain" },
+  { name: "LangGraph", logo: "langgraph" },
+  { name: "Harness engineering", icon: "harness" },
+  { name: "Kubernetes (K8s)", logo: "kubernetes" },
+  { name: "System design", icon: "architecture" },
+  { name: "Human-in-the-loop workflows", icon: "review" },
 ];
 
 const tools = [
-  "Claude Code",
-  "Codex",
-  "Google Antigravity",
+  { name: "Claude Code", logo: "claude-code" },
+  { name: "Codex", logo: "codex" },
+  { name: "Google Antigravity", logo: "antigravity" },
 ];
 
 const hobbies = [
-  "Reverse engineering",
-  "Gaming",
-  "Building AI-enabled IoT devices",
-  "Exploring new technology",
-  "Reading technical articles",
+  { name: "Reverse engineering", icon: "puzzle" },
+  { name: "Gaming", icon: "gamepad" },
+  { name: "Building AI-enabled IoT devices", icon: "chip" },
+  { name: "Exploring new technology", icon: "spark" },
+  { name: "Reading technical articles", icon: "book" },
 ];
 
 function CareerItems({ items }) {
   return (
     <ul className="ind-career-items">
-      {items.map(name => <li key={name}>{name}</li>)}
+      {items.map(({ name, logo, icon }) => (
+        <li key={name}>
+          <span className="ind-field-icon" aria-hidden="true">
+            {logo ? <img src={"/portfolio/icons/" + logo + ".svg"} width="18" height="18" loading="lazy" alt="" /> : <PortfolioIcon name={icon} />}
+          </span>
+          {name}
+        </li>
+      ))}
     </ul>
   );
 }
