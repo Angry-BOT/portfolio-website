@@ -5,7 +5,7 @@ const repository = "https://github.com/Angry-BOT/portfolio-website";
 
 const notes = [
   ["spark", "From a comment to a punchline", "I annotate previews in the browser and work through the changes with Codex. That’s how “Software Engineer” got crossed out and “Nah!” made it onto the page."],
-  ["work", "A piece of Hyderabad", "I used ImageGen for the earlier glass and pixel artwork. Now I draw the skyline in SVG and repeat the sunset stripes behind my LinkedIn photo."],
+  ["work", "A piece of Hyderabad", "ImageGen made the earlier glass and pixel art. Now I draw the skyline in SVG. Auto uses your clock to swap the sun for a moon at 6 PM and bring it back at 6 AM."],
   ["harness", "Type in motion", "The browser handles scrolling. GSAP ScrollTrigger reveals the headings and rolls the career counters into place. With reduced motion on, the numbers appear immediately."],
   ["gamepad", "The skating rink", "A canvas draws the lake and three layers of snow. Each flake wraps around the edge at its own speed. Move over the ice to steer Claude, then tap to jump."],
   ["github", "Preview and release", "Next.js builds static pages with the fonts bundled in. I keep release notes in Notion and check changes on a Netlify preview before merging the pull request on GitHub."],
@@ -16,7 +16,7 @@ const notes = [
 const changes = [
   {
     date: "22 Dec 2026", title: "V5.1 · A quieter skyline", pr: 12,
-    text: "I replaced the full scenes with an SVG skyline and a cutout portrait. Extra space around the rolling digits fixed the clipping. Four steps replaced the tabs, and a scaled iframe brings Shaka’s live site into the shorter project rows.",
+    text: "A skyline that follows your local time replaced the full scenes. Hover over the headline to send a wave through the letters. I fixed the clipped counters, simplified the workflow to four steps and embedded Shaka’s live site in a scaled iframe.",
   },
   {
     date: "22 Dec 2026", title: "V5 · A day in Hyderabad", pr: 11,

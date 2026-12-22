@@ -1,4 +1,10 @@
 export const themeStorageKey = "shailesh-portfolio-theme";
+const dayStart = 6;
+const nightStart = 18;
+
+export function localTheme(hour = new Date().getHours()) {
+  return hour >= dayStart && hour < nightStart ? "light" : "dark";
+}
 
 export function readThemePreference() {
   try {
@@ -14,8 +20,9 @@ export const initializeTheme = `(() => {
   try {
     saved = localStorage.getItem(${JSON.stringify(themeStorageKey)});
   } catch {}
+  const hour = new Date().getHours();
   document.documentElement.dataset.portfolioTheme =
     saved === "light" || saved === "dark"
       ? saved
-      : "light";
+      : hour >= ${dayStart} && hour < ${nightStart} ? "light" : "dark";
 })();`;

@@ -60,6 +60,13 @@ export default function Horizon() {
       <path d="M398 90V75h1V65h2v-6h3v-5h4v-5h4v-4h5v-3h5v-3h6v-2h7v-1h12v1h7v2h6v3h5v3h5v4h4v5h4v5h3v6h2v10h1v15z"/>
       <path fill="var(--bg)" d="M394 65h94v1h-94zM394 71h94v2h-94zM394 77h94v3h-94zM394 84h94v5h-94z"/>
     </g>
+    <g className="night-sky">
+      <path fill="#ffdfac" d="M448 36h-12v2h-6v3h-5v4h-4v5h-3v6h-2v12h2v6h3v5h4v4h5v3h6v2h12v-2h6v-3h5v-4h4v-5h3v-6h2V56h-2v-6h-3v-5h-4v-4h-5v-3h-6z"/>
+      <path fill="#edbd8d" d="M429 48h6v6h-6zM426 55h3v3h-3zM454 62h7v6h-7zM448 70h4v4h-4zM432 75h4v4h-4z"/>
+      <defs><path id="starlight" fill="currentColor" d="M0 2h2V0h1v2h2v1H3v2H2V3H0z"/></defs>
+      {[[212,69],[290,42],[370,22],[402,63],[486,16],[532,48],[574,13]].map(([x,y]) =>
+        <use key={x} href="#starlight" x={x} y={y} />)}
+    </g>
     <g className="clouds">
       <use href="#cloud" x="326" y="55"/><use href="#cloud" x="526" y="31"/>
       <use href="#cloud" transform="translate(185 83) scale(.54)"/>

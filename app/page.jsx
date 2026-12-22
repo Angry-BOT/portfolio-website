@@ -79,8 +79,8 @@ function Socials() {
 
 function TypeLine({ children, start }) {
   return <span className="type-line" aria-hidden="true">{[...children].map((letter, i) => (
-    <span className="letter" key={i} data-glyph={letter} style={{"--i": start + i}}>
-      <span>{letter}</span>
+    <span className="letter" key={i} data-glyph={letter} style={{"--i": start + i, "--order": i}}>
+      <span><span>{letter}</span></span>
     </span>
   ))}</span>;
 }
