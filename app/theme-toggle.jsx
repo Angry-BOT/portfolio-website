@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import gsap from "gsap";
-import { darkThemeQuery, readThemePreference, themeStorageKey } from "./theme-preference";
+import { readThemePreference, themeStorageKey } from "./theme-preference";
 
 function prepareReveal(root, button) {
   const bounds = button.getBoundingClientRect();
@@ -11,19 +11,17 @@ function prepareReveal(root, button) {
   const y = bounds.top + bounds.height / 2;
   const width = root.clientWidth;
   const height = root.clientHeight;
-  const feather = Math.min(148, Math.max(72, Math.min(width, height) * .16));
-  const reach = Math.hypot(Math.max(x, width - x), Math.max(y, height - y)) + feather;
+  const reach = Math.ceil(Math.hypot(Math.max(x, width - x), Math.max(y, height - y)));
 
   root.style.setProperty("--ind-theme-x", x + "px");
   root.style.setProperty("--ind-theme-y", y + "px");
-  root.style.setProperty("--ind-theme-feather", feather + "px");
   root.style.setProperty("--ind-theme-reach", reach + "px");
   root.dataset.themeReveal = "";
 }
 
 function clearReveal(root) {
   delete root.dataset.themeReveal;
-  ["x", "y", "feather", "reach"].forEach(property => root.style.removeProperty("--ind-theme-" + property));
+  ["x", "y", "reach"].forEach(property => root.style.removeProperty("--ind-theme-" + property));
 }
 
 export default function ThemeToggle() {
@@ -31,7 +29,7 @@ export default function ThemeToggle() {
   const override = useRef(null);
   const animation = useRef(null);
   const transition = useRef(null);
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(true);
 
   function applyTheme(mode) {
     document.documentElement.dataset.portfolioTheme = mode;
@@ -46,11 +44,10 @@ export default function ThemeToggle() {
   }
 
   useEffect(() => {
-    const system = matchMedia(darkThemeQuery);
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     const syncSystem = () => {
       stopReveal();
-      applyTheme(override.current ?? (system.matches ? "dark" : "light"));
+      applyTheme(override.current ?? "dark");
     };
     const syncStorage = event => {
       if (event.key !== themeStorageKey && event.key !== null) return;
@@ -64,7 +61,6 @@ export default function ThemeToggle() {
 
     override.current = readThemePreference();
     syncSystem();
-    system.addEventListener("change", syncSystem);
     window.addEventListener("storage", syncStorage);
     const syncMotion = () => {
       if (!reducedMotion.matches) return;
@@ -73,7 +69,6 @@ export default function ThemeToggle() {
     };
     reducedMotion.addEventListener("change", syncMotion);
     return () => {
-      system.removeEventListener("change", syncSystem);
       window.removeEventListener("storage", syncStorage);
       reducedMotion.removeEventListener("change", syncMotion);
       stopAnimation();
@@ -93,7 +88,7 @@ export default function ThemeToggle() {
     }
     animation.current?.revert();
     animation.current = null;
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches || root.hasAttribute("data-paused");
     const animateGlyph = () => {
       if (reduced) return;
       animation.current = gsap.fromTo(glyph.current, {

@@ -1,5 +1,4 @@
 export const themeStorageKey = "shailesh-portfolio-theme";
-export const darkThemeQuery = "(prefers-color-scheme: dark)";
 
 export function readThemePreference() {
   try {
@@ -18,5 +17,5 @@ export const initializeTheme = `(() => {
   document.documentElement.dataset.portfolioTheme =
     saved === "light" || saved === "dark"
       ? saved
-      : matchMedia(${JSON.stringify(darkThemeQuery)}).matches ? "dark" : "light";
+      : "dark";
 })();`;

@@ -1,4 +1,5 @@
 import "./portfolio.css";
+import "./fonts.css";
 import { initializeTheme } from "./theme-preference";
 
 export const metadata = {
