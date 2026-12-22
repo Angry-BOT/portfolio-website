@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import gsap from "gsap";
-import { readThemePreference, themeStorageKey } from "./theme-preference";
+import { localTheme, readThemePreference, themeStorageKey } from "./theme-preference";
 
 function prepareReveal(root, button) {
   const bounds = button.getBoundingClientRect();
@@ -29,11 +29,11 @@ export default function ThemeToggle() {
   const override = useRef(null);
   const animation = useRef(null);
   const transition = useRef(null);
-  const [dark, setDark] = useState(true);
+  const [choice, setChoice] = useState("auto");
+  const [hint, setHint] = useState(false);
 
   function applyTheme(mode) {
     document.documentElement.dataset.portfolioTheme = mode;
-    setDark(mode === "dark");
   }
 
   function stopReveal() {
@@ -45,14 +45,18 @@ export default function ThemeToggle() {
 
   useEffect(() => {
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    const syncSystem = () => {
+    const syncTheme = () => {
       stopReveal();
-      applyTheme(override.current ?? "dark");
+      setChoice(override.current ?? "auto");
+      applyTheme(override.current ?? localTheme());
+    };
+    const checkTime = () => {
+      if (!override.current && !document.hidden && document.documentElement.dataset.portfolioTheme !== localTheme()) syncTheme();
     };
     const syncStorage = event => {
       if (event.key !== themeStorageKey && event.key !== null) return;
       override.current = readThemePreference();
-      syncSystem();
+      syncTheme();
     };
     const stopAnimation = () => {
       animation.current?.revert();
@@ -60,15 +64,22 @@ export default function ThemeToggle() {
     };
 
     override.current = readThemePreference();
-    syncSystem();
+    syncTheme();
+    setHint(!override.current);
+    const dismiss = setTimeout(() => setHint(false), 8000);
+    const clock = setInterval(checkTime, 30000);
+    document.addEventListener("visibilitychange", checkTime);
     window.addEventListener("storage", syncStorage);
     const syncMotion = () => {
       if (!reducedMotion.matches) return;
       stopAnimation();
-      syncSystem();
+      syncTheme();
     };
     reducedMotion.addEventListener("change", syncMotion);
     return () => {
+      clearTimeout(dismiss);
+      clearInterval(clock);
+      document.removeEventListener("visibilitychange", checkTime);
       window.removeEventListener("storage", syncStorage);
       reducedMotion.removeEventListener("change", syncMotion);
       stopAnimation();
@@ -78,11 +89,15 @@ export default function ThemeToggle() {
 
   function toggleTheme(event) {
     const root = document.documentElement;
-    const mode = (override.current ?? root.dataset.portfolioTheme) === "dark" ? "light" : "dark";
-    override.current = mode;
+    const value = event.currentTarget.value;
+    const mode = value === "auto" ? localTheme() : value;
+    override.current = value === "auto" ? null : value;
+    setChoice(value);
+    setHint(false);
     stopReveal();
     try {
-      localStorage.setItem(themeStorageKey, mode);
+      if (override.current) localStorage.setItem(themeStorageKey, value);
+      else localStorage.removeItem(themeStorageKey);
     } catch {
       // Theme switching also works when browser storage is unavailable.
     }
@@ -122,7 +137,7 @@ export default function ThemeToggle() {
   }
 
   return (
-    <button type="button" className="ind-theme-toggle" aria-label="Dark mode" aria-pressed={dark} title={dark ? "Switch to light mode" : "Switch to dark mode"} onClick={toggleTheme}>
+    <label className="ind-theme-toggle">
       <span className="ind-theme-glyph" ref={glyph} aria-hidden="true">
         <svg className="ind-theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
           <circle cx="12" cy="12" r="4.1" fill="currentColor" fillOpacity=".18" />
@@ -133,6 +148,18 @@ export default function ThemeToggle() {
           <path d="m16.7 3.1.8 2.3 2.3.8-2.3.8-.8 2.3-.8-2.3-2.3-.8 2.3-.8Z" fill="currentColor" stroke="none" />
         </svg>
       </span>
-    </button>
+      <span className="theme-choice" aria-hidden="true">{choice}</span>
+      <svg className="theme-caret" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6">
+        <path d="m2 4 4 4 4-4"/>
+      </svg>
+      <select aria-label="Theme" aria-describedby="theme-hint" value={choice} onChange={toggleTheme}>
+        <option value="auto">Auto (local time)</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+      <span id="theme-hint" className={hint && choice === "auto" ? "show-hint" : ""}>
+        {choice === "auto" ? "Using local time. Switch to light or dark." : "Choose Auto to follow your local time."}
+      </span>
+    </label>
   );
 }

@@ -58,6 +58,28 @@ function SoundButton() {
   </button>;
 }
 
+function RoleLetters({ children }) {
+  return [...children].map((letter, i) => (
+    <span key={i} style={{ "--n": i, "--hop": (i % 2 ? 1 : -1) * (10 + i % 4 * 6) + "px" }}>{letter}</span>
+  ));
+}
+
+export function RoleLabel() {
+  const [take, replay] = useState(0);
+  return <button type="button" className="eyebrow role-label" onClick={() => replay(n => n + 1)}
+    aria-label="AI Engineer. Replay title animation" title="Replay title animation">
+    <Pixel name="heart" />
+    <span className="role-take" key={take} aria-hidden="true">
+      <span className="role-before"><RoleLetters>Software Engineer</RoleLetters></span>
+      <svg viewBox="0 0 180 21" preserveAspectRatio="none" className="scratch">
+        <path d="M3 14Q74 2 176 6L14 15Q76 4 171 12" pathLength="1" />
+      </svg>
+      <span className="stamp">Nah!</span>
+      <span className="role-after"><RoleLetters>AI Engineer</RoleLetters></span>
+    </span>
+  </button>;
+}
+
 export function Controls() {
   const [menu, setMenu] = useState(false);
   const [active, setActive] = useState("ind-home");
@@ -81,7 +103,7 @@ export function Controls() {
       if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.repeat ||
           event.target.closest("input, textarea, select, [contenteditable]")) return;
       const link = links.find(([label]) => event.key.toUpperCase() === label[0]);
-      if (link) header.current.querySelector('nav a[href="#' + link[1] + '"]').click();
+      if (link) header.current.querySelector('a[href="#' + link[1] + '"]').click();
     };
     const outside = event => {
       if (!header.current.contains(event.target)) setMenu(false);
@@ -109,9 +131,9 @@ export function Controls() {
       <img src="/portfolio/avatar.svg" alt="" width="44" height="44" /> Shailesh Das
     </a>
     <nav id="navigation" aria-label="Portfolio" className={menu ? "expanded" : ""}>
-      {links.map(([label, id]) => (
+      {links.slice(1).map(([label, id]) => (
         <a key={id} href={"#" + id} aria-current={active === id ? "location" : undefined} aria-keyshortcuts={label[0]}>
-          <span aria-hidden="true">[{label[0]}]</span> {label}
+          <span>{label}</span><span aria-hidden="true">{label}</span>
         </a>
       ))}
     </nav>
@@ -123,22 +145,18 @@ export function Controls() {
         <Pixel name={menu ? "close" : "menu"} />
       </button>
     </div>
-    <span className="trail" aria-hidden="true"><Sprite name="Claude" /><Sprite name="Codex" /></span>
+    <span className="trail" aria-hidden="true" />
   </header>;
 }
 
 // Keep the button on the ground while its artwork jumps, so repeat clicks still land.
-function useCompanionFlight(ref, enabled, kite) {
+function useCompanionFlight(ref, enabled) {
   useEffect(() => {
     if (!enabled) return;
     const button = ref.current;
     const scene = button.closest("section");
     const anchor = button.parentElement;
-    const intro = scene.querySelector(".intro");
-    const heading = intro?.querySelector("h1");
-    const socials = intro?.querySelector(".socials");
     const codex = anchor.querySelector(".codex");
-    const bar = document.querySelector(".bar");
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     let frame, proximityFrame, settleBy;
 
@@ -149,7 +167,7 @@ function useCompanionFlight(ref, enabled, kite) {
       const dx = a.left + a.width / 2 - b.left - b.width / 2;
       const dy = a.top + a.height / 2 - b.top - b.height / 2;
       const close = anchor.hasAttribute("data-close");
-      const near = Math.hypot(dx, dy) < a.width * (close ? 2.1 : 1.8);
+      const near = Math.hypot(dx, dy) < a.width * (close ? 2.5 : 2.1);
       if (near !== close) anchor.toggleAttribute("data-close", near);
       if (near) codex.style.setProperty("--lean", dx > 0 ? "13deg" : "-13deg");
       proximityFrame = now < settleBy ? requestAnimationFrame(checkDistance) : 0;
@@ -174,55 +192,32 @@ function useCompanionFlight(ref, enabled, kite) {
           document.documentElement.hasAttribute("data-paused") ||
           button.contains(event.target) || button.matches(":focus-visible")) return;
 
-      const { clientX, clientY } = event;
+      const { clientX } = event;
       const perched = codex?.contains(event.target) || codex?.matches(":focus-visible");
       frame = requestAnimationFrame(() => {
         const origin = anchor.getBoundingClientRect();
-        const area = (kite ? anchor.parentElement : scene).getBoundingClientRect();
+
         const rect = button.getBoundingClientRect();
         const center = rect.left + rect.width / 2;
         if (Math.abs(clientX - center) > 5) {
           button.style.setProperty("--face", clientX < center ? 1 : -1);
         }
 
-        // Keep the kite on the ledge and clear of the page edges.
-        const margin = rect.width / 2 + 6;
-        const x = gsap.utils.clamp(area.left + margin, area.right - margin, clientX);
-        let y = 0;
-        if (!kite) {
-          const top = Math.max(area.top, 0) + bar.offsetHeight + margin + 35;
-          const bottom = area.bottom - margin - 62;
-          let target = gsap.utils.clamp(top, bottom, clientY);
-          // Take the low route around the copy, keeping links and text accessible.
-          const text = intro.getBoundingClientRect();
-          const right = Math.max(heading.getBoundingClientRect().right, socials.getBoundingClientRect().right);
-          if (x < right + margin && target > text.top - margin && target < text.bottom + margin) {
-            target = Math.min(bottom, text.bottom + margin + 12);
-          }
-          // Hold Codex at its current position while the pointer is over it.
-          const radius = codex.offsetWidth / 2;
-          const homeX = origin.left + codex.offsetLeft + radius;
-          const homeY = origin.top + codex.offsetTop + radius;
-          const vx = clientX - homeX;
-          const vy = clientY - homeY;
-          const distance = Math.max(1, Math.hypot(vx, vy));
-          const range = gsap.utils.clamp(0, radius * 3.5, (distance - radius * 2) * .48);
-          const current = perched && codex.getBoundingClientRect();
-          const flyX = Math.round(perched ? current.left + radius - homeX : vx * range / distance);
-          const flyY = Math.round(perched ? current.top + radius - homeY : vy * range / distance);
-          codex.toggleAttribute("data-perched", perched);
-          codex.style.translate = flyX + "px " + flyY + "px";
-          if (Math.abs(x - homeX - flyX) < margin + radius &&
-              Math.abs(target - homeY - flyY) < margin + radius) {
-            target = homeY + flyY + radius + margin + 6;
-          }
-          settleBy = performance.now() + 550;
-          if (!proximityFrame) proximityFrame = requestAnimationFrame(checkDistance);
-          y = target - origin.top - button.offsetTop - rect.height / 2;
-        }
+        // Follow along the horizon, leaving the text and links unobstructed.
+        const margin = rect.width / 2 + 8;
+        const homeX = origin.left + codex.offsetLeft + codex.offsetWidth / 2;
+        const flyX = perched ? codex.getBoundingClientRect().left + codex.offsetWidth/2 - homeX
+          : gsap.utils.clamp(-48, 48, (clientX - homeX) * .22);
+        codex.toggleAttribute("data-perched", perched);
+        codex.style.translate = Math.round(flyX) + "px 0";
+        let x = gsap.utils.clamp(origin.left + margin, origin.right - margin, clientX);
+        const gap = x - homeX - flyX;
+        if (Math.abs(gap) < rect.width) x = homeX + flyX + Math.sign(gap || 1) * rect.width;
+        settleBy = performance.now() + 550;
+        if (!proximityFrame) proximityFrame = requestAnimationFrame(checkDistance);
         const dx = x - origin.left - button.offsetLeft - rect.width / 2;
         button.dataset.following = "";
-        button.style.translate = Math.round(dx) + "px " + Math.round(y) + "px";
+        button.style.translate = Math.round(dx) + "px 0";
       });
     }
 
@@ -242,13 +237,13 @@ function useCompanionFlight(ref, enabled, kite) {
       motion.removeEventListener("change", reset);
       paused.disconnect();
     };
-  }, [enabled, kite, ref]);
+  }, [enabled, ref]);
 }
 
-export function Companion({ name, kite = false }) {
+export function Companion({ name }) {
   const button = useRef(null);
   const claude = name === "Claude";
-  useCompanionFlight(button, claude, kite);
+  useCompanionFlight(button, claude);
   const [count, setCount] = useState(0);
   useEffect(() => {
     if (!count) return;
@@ -259,7 +254,7 @@ export function Companion({ name, kite = false }) {
     aria-label={claude ? "Make Claude jump" : "Make Codex barrel roll"} onClick={() => setCount(c => c + 1)}>
     <span className="bubble">{name}</span>
     {claude ? <span className="actor">
-      <span key={count} className={count ? "leap" : ""}><Sprite name={name} kite={kite} /></span>
+      <span key={count} className={count ? "leap" : ""}><Sprite name={name} /></span>
     </span> : <span className="drone">
       <span key={count} className={count ? "boost" : ""}><Sprite name={name} /></span>
     </span>}
@@ -278,39 +273,64 @@ export function MotionButton() {
     gsap.registerPlugin(ScrollTrigger);
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
-      const hero = document.querySelector(".hero");
-      gsap.to(".stars", {
-        yPercent: 28, ease: "none",
-        scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true },
-      });
-      gsap.from(".monitor", {
-        scaleY: .02, opacity: .2, duration: .5, ease: "steps(7)",
-        scrollTrigger: { trigger: ".workbench", start: "top 84%", toggleActions: "play none none reset" },
-      });
-      gsap.from(".workbench", {
-        y: 46, ease: "none",
-        scrollTrigger: { trigger: ".bio", start: "top bottom", end: "center center", scrub: true },
-      });
-      gsap.utils.toArray(".ind-career-items").forEach(list => {
-        gsap.from(list.children, {
-          y: 11, opacity: .4, stagger: .055, duration: .28, ease: "steps(5)",
-          scrollTrigger: { trigger: list, start: "top 93%", toggleActions: "play none none reset" },
+      const select = gsap.utils.selector(document.body);
+      select(".chapter h2").forEach(heading => {
+        gsap.from(heading.querySelectorAll(".mask span"), {
+          yPercent: 110, stagger: .055, duration: .72, ease: "power3.out",
+          scrollTrigger: { trigger: heading, start: "clamp(top 94%)", once: true },
         });
       });
-      gsap.utils.toArray(".projects li").forEach((tile, i) => {
-        const trigger = { trigger: tile, start: "top 94%", toggleActions: "play none none reset" };
-        gsap.timeline({ scrollTrigger: trigger })
-          .from(tile, { x: i % 2 ? 12 : -12, opacity: .45, duration: .45, ease: "power2.out" })
-          .from(tile.querySelector(".cover-art"), { clipPath: "inset(49% 0)", duration: .38, ease: "steps(10)" }, 0)
-          .from(tile.querySelector(".cartridge"), { y: -26, scale: 1.25, duration: .42, ease: "bounce.out" }, .18);
+      select(".prose mark").forEach(mark => {
+        gsap.from(mark, {
+          "--lit": "0%", ease: "none",
+          scrollTrigger: { trigger: mark, start: "top 88%", end: "top 53%", scrub: true },
+        });
       });
-      gsap.utils.toArray("[data-enter], .ind-impact-field").forEach(el => {
-        if (el.getBoundingClientRect().top < innerHeight) return;
+      select(".reel").forEach(reel => {
+        gsap.fromTo(reel.lastElementChild, { y: 0, yPercent: 0 }, {
+          yPercent: -100, y: () => reel.getBoundingClientRect().height, duration: 1.25,
+          ease: "power3.out", clearProps: "transform",
+          scrollTrigger: { trigger: reel, start: "clamp(top 94%)", once: true, invalidateOnRefresh: true },
+        });
+      });
+      select("[data-enter], .ind-impact-field, .projects li, .company-title h3").forEach(el => {
         gsap.from(el, {
-          opacity: .55, y: 26, duration: .48, ease: "power2.out", clearProps: "opacity,transform",
+          opacity: .35, y: 16, duration: .65, ease: "power2.out", clearProps: "opacity,transform",
           scrollTrigger: { trigger: el, start: "clamp(top 96%)", once: true },
         });
       });
+
+      const avatar = select(".portrait")[0];
+      const rows = select(".projects")[0];
+      const eyes = avatar.querySelector("i");
+      let looking = false;
+      const observer = new IntersectionObserver(([entry]) => { looking = entry.isIntersecting; });
+      observer.observe(avatar);
+      function look(event) {
+        if (!looking || event.pointerType === "touch") return;
+        const rect = avatar.getBoundingClientRect();
+        const x = event.clientX - rect.left - rect.width / 2;
+        const y = event.clientY - rect.top - rect.height / 2;
+        const distance = Math.max(110, Math.hypot(x,y));
+        eyes.style.translate = (x/distance*2.6) + "px " + (y/distance*1.45) + "px";
+      }
+      function hover(event) {
+        if (event.pointerType === "touch") return;
+        const link = event.target.closest(".projects li");
+        if (!link) return;
+        const rect = link.getBoundingClientRect();
+        const x = (event.clientX - rect.left - rect.width / 2) * .12;
+        link.style.setProperty("--preview-x", x + "px");
+        link.style.setProperty("--preview-y", (event.clientY - rect.top) * .29 + "px");
+      }
+      window.addEventListener("pointermove", look);
+      rows.addEventListener("pointermove", hover);
+      return () => {
+        observer.disconnect();
+        window.removeEventListener("pointermove", look);
+        rows.removeEventListener("pointermove", hover);
+        eyes.style.removeProperty("translate");
+      };
     }, document.body);
     const resize = new ResizeObserver(() => ScrollTrigger.refresh());
     resize.observe(document.body);
@@ -318,6 +338,6 @@ export function MotionButton() {
   }, [paused]);
 
   return <button aria-label={paused ? "Resume motion" : "Pause motion"} onClick={() => setPaused(!paused)}>
-    <Pixel name={paused ? "play" : "pause"} />{paused ? "Resume motion" : "Pause motion"}
+    <Pixel name={paused ? "play" : "pause"} /><span>{paused ? "Resume motion" : "Pause motion"}</span>
   </button>;
 }

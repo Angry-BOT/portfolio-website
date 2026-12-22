@@ -83,9 +83,32 @@ export default function Rink() {
     const root = document.documentElement;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const { hills, trees, ice } = landscape();
-    let width, height, step, shore, color, frame, last;
+    let width, height, step, shore, color, frame, last, layers;
     let visible = false, paused = false, time = 0, lane = 60, distance = 0;
     const trail = [];
+
+    // Cache each layer as a repeating strip. Dots that straddle the tile
+    // boundary are drawn on both edges so no gaps appear when it wraps.
+    function strip(points, speed, scale) {
+      const tile = document.createElement("canvas");
+      tile.width = Math.round(148 * step * scale);
+      tile.height = Math.round(83 * step * scale);
+      const pen = tile.getContext("2d");
+      pen.scale(tile.width / 148, tile.height / 83);
+      pen.fillStyle = color;
+      pen.beginPath();
+      for (const [x, y, r] of points) {
+        const column = wrap(x, 148);
+        pen.moveTo(column + r / 9, y);
+        pen.arc(column, y, r / 9, 0, Math.PI * 2);
+        if (!column) {
+          pen.moveTo(148 + r / 9, y);
+          pen.arc(148, y, r / 9, 0, Math.PI * 2);
+        }
+      }
+      pen.fill();
+      return { tile, speed };
+    }
 
     function dot(x, y, r) {
       ctx.moveTo(x + r, y);
@@ -93,47 +116,42 @@ export default function Rink() {
     }
 
     function draw(now) {
-      if (last && now - last < 1000 / 32) {
-        frame = requestAnimationFrame(draw);
-        return;
-      }
       const dt = paused || !last ? 0 : Math.min(.065, (now - last) / 1000);
       last = now;
       time += dt;
       const target = steering.current ?? 61 + Math.sin(time * .62) * 5 + Math.cos(time * 1.4) * 1.6;
       lane += (target - lane) * (1 - Math.exp(-dt * 3.5));
       distance += dt * 16;
-      player.current.style.transform = "translate(-50%, -100%) translateY(" + Math.round(lane * step) + "px)";
+      player.current.style.transform = "translate(-50%, -100%) translateY(" + lane * step + "px)";
 
       ctx.clearRect(0, 0, width, height);
       ctx.fillStyle = color;
-      ctx.globalAlpha = .64;
-      ctx.beginPath();
-      for (let i = 0; i < width * height / 5200; i++) {
-        const speed = noise(i + 15);
-        const x = wrap(noise(i + 90) * width - time * (8 + 12 * speed) + 8 * Math.sin(time + i), width);
-        const y = wrap(noise(i + 31) * height + time * (14 + speed * 25), height);
-        dot(x, y, speed * 1.7 + .8);
+      for (let depth = 0; depth < 3; depth++) {
+        ctx.globalAlpha = .32 + depth * .14;
+        ctx.beginPath();
+        for (let i = depth; i < width * height / 5200; i += 3) {
+          const speed = noise(i + 15);
+          const breeze = 10 * Math.sin(time * (.36 + speed * .28) + i);
+          const x = wrap(noise(i + 90) * width - time * (5 + depth * 4) + breeze, width + 10) - 5;
+          const y = wrap(noise(i + 31) * height + time * (12 + speed * 8 + depth * 8), height + 10) - 5;
+          dot(x, y, .7 + .5 * depth + .65 * speed);
+        }
+        ctx.fill();
       }
-      ctx.fill();
 
       ctx.save();
       ctx.translate(0, shore);
-      ctx.scale(step / 9, step / 9);
       ctx.globalAlpha = 1;
+      const period = step * 148;
+      for (const {tile, speed} of layers) {
+        const offset = wrap(distance * speed, 148) * step;
+        for (let x = -offset; x < width; x += period) {
+          ctx.drawImage(tile, x, 0, period, 83 * step);
+        }
+      }
+      ctx.scale(step / 9, step / 9);
       ctx.beginPath();
       const columns = width / step;
-      const layer = (points, speed) => {
-        const offset = Math.floor(distance * speed) % 148;
-        for (let start = -offset - 148; start < columns + 6; start += 148) {
-          for (const [x, y, r] of points) {
-            if (x + start >= -1 && x + start <= columns + 1) dot(9 * (start + x), 9 * y, r);
-          }
-        }
-      };
-      layer(hills, .035);
-      layer(trees, .23);
-      layer(ice, 1);
       for (let i = 0; i <= columns; i++) {
         for (let j = 47; j <= 49; j++) dot(i * 9, j * 9, 2.5);
       }
@@ -144,21 +162,28 @@ export default function Rink() {
             Math.max(.6, 3 - .43 * (Math.abs(x) + Math.abs(y)) + .35 * Math.sin(time * 3)));
         }
       }
+      ctx.fill();
       if (trail[0]?.x !== Math.floor(distance)) {
-        trail.unshift({ x: Math.floor(distance), y: Math.round(lane) });
+        trail.unshift({ x: Math.floor(distance), y: lane });
         if (trail.length > 23) trail.pop();
       }
-      trail.forEach(({ y }, i) => dot(9 * (Math.floor(columns / 2) - i), 9 * y, 2.6 - i * .09));
-      ctx.fill();
+      for (const {x,y} of trail) {
+        const age = distance - x;
+        ctx.globalAlpha = Math.max(0, 1 - age / 23);
+        ctx.beginPath();
+        dot(9 * (columns / 2 - age), 9 * y, 2.6 - age * .06);
+        ctx.fill();
+      }
       ctx.restore();
       if (!paused && visible) frame = requestAnimationFrame(draw);
     }
 
     function refresh() {
       cancelAnimationFrame(frame);
+      if (!visible) return;
       paused = root.hasAttribute("data-paused") || reduced.matches;
-      width = footer.clientWidth;
-      height = footer.clientHeight;
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
       const scale = Math.min(2, devicePixelRatio);
       canvas.width = Math.round(width * scale);
       canvas.height = Math.round(height * scale);
@@ -166,6 +191,7 @@ export default function Rink() {
       color = getComputedStyle(canvas).color;
       step = rink.clientHeight / 83;
       shore = height - rink.clientHeight;
+      layers = [strip(hills, .035, scale), strip(trees, .23, scale), strip(ice, 1, scale)];
       last = 0;
       if (visible) draw(0);
     }
@@ -176,7 +202,7 @@ export default function Rink() {
     });
     const size = new ResizeObserver(refresh);
     const theme = new MutationObserver(refresh);
-    view.observe(footer);
+    view.observe(canvas);
     size.observe(footer);
     theme.observe(root, {attributes:true,attributeFilter:["data-portfolio-theme","data-paused"]});
     reduced.addEventListener("change", refresh);
