@@ -9,6 +9,7 @@ import HyderabadTime from "./hyderabad-time";
 import PortfolioIcon from "./portfolio-icon";
 import { Pixel, Sprite } from "./pixels";
 import Workflow from "./workflow";
+import SiteNotes from "./site-notes";
 
 const email = "mailto:shailo199925@gmail.com";
 const contactLinks = [
@@ -236,15 +237,7 @@ function Contact() {
         <a href={email}>Let’s build something.</a>
         <a className="email-address" href={email}>{email.slice(7)} <Pixel name="arrow" /></a>
       </div>
-      <details className="notes">
-        <summary>How I built this <Pixel name="plus" /></summary>
-        <ol>
-          <li><b>Design</b> I iterated on Codex mockups with Browser comments. ImageGen made the original glass artwork and v5’s pixel skylines.</li>
-          <li><b>Development</b> Codex helped build the site in Next.js with GSAP’s Core, Timeline, and Plugins skills. I used ScrollTrigger and ScrambleText in earlier versions. V5 keeps native scrolling and adds animated sprites.</li>
-          <li><b>Release</b> I used GitHub for code, Notion for design and release notes, and Netlify for previews and hosting.</li>
-          <li><b>Launch film</b> Website to HyperFrames guided the capture. I used HeyGen’s HyperFrames and its CLI to render the LinkedIn intro.</li>
-        </ol>
-      </details>
+      <SiteNotes />
     </div>
     <Rink />
   </footer>;
