@@ -1,21 +1,6 @@
-// Small illustrations of each project's subject, rather than screenshots of live data.
+import SiteThumbnail from "./site-thumbnail";
+
 const scenes = {
-  work: <>
-    <path fill="#eee1cd" d="M0 0H300V166H0Z"/>
-    <path fill="#cdb498" d="M0 0L53 23V122L0 166Z"/>
-    <path fill="#e2c8ae" d="M0 166L53 122H300V166Z"/>
-    <path fill="#8c4933" d="M67 122V68a32 32 0 0 1 64 0v54z"/>
-    <path fill="#ae6244" d="M85 122V69a25 25 0 0 1 45-15v68z"/>
-    <path fill="#ffedce" d="M156 23h119v99H156z"/>
-    <path stroke="#bc9979" strokeWidth="4" d="M222 23v99M156 74h119"/>
-    <path fill="#997660" d="M199 74h50l-14-17h-22z"/>
-    <path stroke="#765243" d="M224 0v58"/>
-    <path fill="#49382c" d="M169 137v-35h13v35zm72 0v-35h13v35z"/>
-    <rect x="153" y="91" width="116" height="39" rx="10" fill="#817550"/>
-    <rect x="166" y="105" width="91" height="21" rx="8" fill="#b1a579"/>
-    <ellipse cx="119" cy="119" rx="32" ry="6" fill="#4b3627"/>
-    <path fill="#4b3627" d="M115 119h8v26h-8z"/>
-  </>,
   microphone: <>
     <path fill="#202024" d="M0 0H300V166H0z"/>
     {Array.from({length:45}, (_,i) => {
@@ -46,8 +31,9 @@ const scenes = {
   </>,
 };
 
-export default function ProjectPreview({ icon }) {
+export default function ProjectPreview({ icon, href, name }) {
   return <span aria-hidden="true" className={"preview " + icon}>
-    <svg viewBox="0 0 300 166">{scenes[icon]}</svg>
+    {icon === "work" ? <SiteThumbnail href={href} name={name} /> :
+      <svg viewBox="0 0 300 166">{scenes[icon]}</svg>}
   </span>;
 }

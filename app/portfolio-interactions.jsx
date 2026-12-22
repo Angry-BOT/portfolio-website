@@ -316,7 +316,7 @@ export function MotionButton() {
       }
       function hover(event) {
         if (event.pointerType === "touch") return;
-        const link = event.target.closest(".project");
+        const link = event.target.closest(".projects li");
         if (!link) return;
         const rect = link.getBoundingClientRect();
         const x = (event.clientX - rect.left - rect.width / 2) * .12;

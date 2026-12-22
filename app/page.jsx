@@ -183,7 +183,6 @@ function Experience() {
     </Metro>
     <div id="skills" data-enter>
       <h3 className="eyebrow ruled">Engineering in the AI era</h3>
-      <p className="story-line">For a workflow like T-Crawl’s, I start with one task a person needs to complete. Here’s how I take it from a question to a release.</p>
       <Workflow />
     </div>
   </section>;
@@ -202,8 +201,8 @@ function Projects() {
             <div><h3>{name}</h3><p>{result}</p></div>
             <span className="kind"><PortfolioIcon name={icon} />{type}</span>
             <Pixel name="arrow" />
-            <ProjectPreview icon={icon} />
           </a>
+          <ProjectPreview icon={icon} href={href} name={name} />
           {repo && <a className="source" href={repo.href} aria-label={name + " " + repo.label}><PortfolioIcon name="github" />{repo.label}</a>}
         </li>
       ))}

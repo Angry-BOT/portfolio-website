@@ -49,7 +49,7 @@ svg {width:1.25em;height:1.25em;flex:none;display:block}
 .sr-only {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
 p {color:var(--copy)}
 strong {color:var(--ink);font-weight:580}
-.eyebrow,.kind,.ind-label,.hud,.place,.stop-number,.source,.journey nav {
+.eyebrow,.kind,.hud,.place,.stop-number,.source,.journey nav {
   font:400 12px/1.5 var(--mono);
   letter-spacing:.065em;
   text-transform:uppercase;
@@ -106,13 +106,12 @@ strong {color:var(--ink);font-weight:580}
 .intro>* {pointer-events:auto;width:fit-content}
 .intro .eyebrow {font-size:13px;margin:0 0 clamp(18px,3svh,36px)}
 .headshot {
-  position:absolute;right:4%;top:3%;width:min(23vw,33svh,292px);
-  rotate:4deg;transition:rotate .32s ease;animation:arrive .68s .4s both;
+  position:absolute;right:0;top:4%;width:min(21vw,33svh,274px);
+  animation:arrive .68s .4s both;
 }
-.headshot:hover {rotate:0deg}
-.headshot svg {width:100%;height:auto;filter:drop-shadow(0 5px 6px #21140717)}
-.glint {transform-origin:center;animation:glimmer 4s steps(5) infinite}
-@keyframes glimmer {0%,75%,100%{opacity:1}85%{opacity:.16}}
+.headshot svg {width:100%;height:auto}
+.headshot image {filter:grayscale(1) contrast(1.05);transition:filter .45s}
+.headshot:hover image {filter:none}
 .role-label {position:relative;min-height:24px}
 .role-label:hover .pixel {scale:1.15}
 .role-take {position:relative;display:grid;white-space:pre;text-align:left}
@@ -269,7 +268,6 @@ h1 {
 @keyframes blink {0%,92%,96%,100%{transform:scaleY(1)}94%{transform:scaleY(.2)}}
 @keyframes heart-up {from{transform:translateY(12px)}to{transform:translateY(-30px);opacity:0}}
 @keyframes descend {50%{transform:translateY(5px)}}
-@keyframes transmit {from{left:0}to{left:100%}}
 :root[data-theme-reveal]::view-transition-new(root) {animation:theme-sweep .52s cubic-bezier(.22,.61,.36,1) both;mix-blend-mode:normal}
 :root[data-theme-reveal]::view-transition-old(root) {animation:none}
 @keyframes theme-sweep {
@@ -298,8 +296,8 @@ h1 {
 .ind-impact-fields {display:grid;grid-template-columns:1fr 1fr;gap:50px 7%}
 .ind-impact-field h3 {font-size:20px;letter-spacing:-.03em;font-weight:540}
 .ind-field-metric {display:flex;align-items:baseline;gap:10px;font-size:20px;margin:14px 0}
-.ind-field-metric strong {display:flex;color:var(--ink);font:500 clamp(58px,5.4vw,84px)/1 var(--sans);letter-spacing:-.07em}
-.reel {display:inline-block;overflow:hidden;height:1em;font-variant-numeric:tabular-nums}
+.ind-field-metric strong {display:flex;color:var(--ink);font:500 clamp(58px,5.4vw,84px)/1 var(--sans);letter-spacing:normal}
+.reel {display:inline-block;overflow:hidden;height:1em;letter-spacing:normal;padding-inline:.05em;margin-inline:-.05em 0;font-variant-numeric:tabular-nums}
 .reel>span:last-child {display:block;transform:translateY(calc(1em - 100%))}
 .reel>span:last-child span {display:block;height:1em}
 .ind-field-summary {letter-spacing:-.02em}
@@ -346,49 +344,38 @@ h1 {
 .role p+h4 {margin-top:32px}
 .journey:has(.current) article:not(.current,:focus-within,:hover) .role {transform:scale(.966)}
 .journey:has(.current) article:not(.current,:focus-within,:hover) :is(h3,h4,p) {color:var(--muted)}
-#skills .story-line {margin-bottom:28px}
-.ind-workflow-tabs {position:relative;display:grid;grid-template-columns:repeat(4,1fr);border-bottom:2px solid var(--line)}
-.ind-workflow-tabs button {display:flex;justify-content:center;align-items:center;gap:10px;padding:16px 0;color:var(--muted)}
-.ind-workflow-tabs button:is(:hover,[aria-selected=true]) {color:var(--link)}
-.ind-workflow-indicator {position:absolute;bottom:-2px;background:var(--link);height:3px;width:25%;transition:transform .32s}
-.ind-stage-panels {display:grid}
-.ind-stage-panel {grid-area:1/1;align-items:center;display:grid;grid-template-columns:1fr 1fr;gap:7%;padding:42px 0 0}
-.ind-stage-panel[aria-hidden=true] {visibility:hidden}
-.ind-stage-panel[aria-hidden=false]>* {animation:arrive .35s ease-out}
-.ind-label {color:var(--link)}
-.ind-stage-copy h3 {margin:10px 0;font-size:24px;font-weight:560}
-.ind-stage-diagram {position:relative}
-.ind-stage-diagram ol {display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:10px;position:relative}
-.ind-stage-node {font:14px/1.4 var(--mono)}
-.ind-stage-node span {display:grid;place-items:center;margin:0 auto 16px;background:var(--bg);width:56px;height:56px;font-size:21px;color:var(--link)}
-.ind-stage-track {position:absolute;top:27px;left:16%;right:16%;height:2px;background:var(--line)}
-.ind-stage-signal {display:block;width:6px;height:6px;margin-top:-2px;position:absolute;background:var(--link);animation:transmit 2.5s steps(32) infinite}
-
+#skills .ruled {margin-top:clamp(30px,4vw,64px)}
+.workflow {display:grid;grid-template-columns:repeat(4,1fr);gap:28px 3.6%}
+.workflow h4 {display:flex;align-items:center;gap:10px;font-size:19px;letter-spacing:-.025em;font-weight:540}
+.workflow svg {width:20px;height:20px;color:var(--link)}
+.workflow p {margin-top:8px;font-size:16px;letter-spacing:-.015em;line-height:1.55}
 
 /* Work index */
-.projects {margin-top:clamp(44px,5vw,76px);border-bottom:1px solid var(--line)}
+.projects {margin-top:clamp(32px,3.3vw,52px);border-bottom:1px solid var(--line)}
 .projects li {position:relative;border-top:1px solid var(--line)}
 .projects li:is(:hover,:focus-within) {z-index:2}
-.project {display:grid;grid-template-columns:5% 1fr 16% 4%;gap:2%;align-items:baseline;padding:36px 0}
-.project p {font-size:16px;margin-top:10px;letter-spacing:-.014em}
+.project {display:grid;grid-template-columns:5% 1fr 16% 4%;gap:2%;align-items:baseline;padding:20px 0}
+.project p {font-size:16px;margin-top:5px;letter-spacing:-.014em}
 .project h3 {transition:color .3s,translate .34s}
 .project:hover h3 {translate:6px;color:var(--link)}
 .project>.pixel {width:26px;height:26px;justify-self:end}
 .kind {display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px}
 .kind svg {width:16px;height:16px}
 .project:hover .kind svg {color:var(--link)}
-.source {display:flex;width:fit-content;align-items:center;gap:7px;color:var(--muted);margin:-21px 0 28px 7%;font-size:11px}
+.source {display:flex;width:fit-content;align-items:center;gap:7px;color:var(--muted);margin:-12px 0 16px 7%;font-size:11px}
 .preview {pointer-events:none}
-.preview svg {height:auto;border-radius:7px}
+.preview>svg,.site-thumbnail {display:block;height:auto;border-radius:7px}
+.site-thumbnail {position:relative;aspect-ratio:300/166;overflow:hidden;background:var(--far)}
+.site-thumbnail iframe {position:absolute;inset:0;border:0;transform-origin:top left;pointer-events:none}
 @media (hover:hover) and (min-width:821px) {
   .preview {
-    position:absolute;left:84%;top:0;width:0;opacity:0;visibility:hidden;
+    position:absolute;left:calc(84% - min(10.5vw,130px));top:0;width:min(21vw,260px);opacity:0;visibility:hidden;
     translate:clamp(-5vw,var(--preview-x,0px),5vw) var(--preview-y,0);
     transition:translate .18s ease-out,opacity .2s,visibility .2s;
   }
-  .preview svg {width:min(21vw,260px);translate:-50% 0;transform:translateY(-80%) scale(.92);transition:transform .35s cubic-bezier(.2,.84,.25,1);box-shadow:0 12px 30px #16100824}
-  .project:hover .preview {opacity:1;visibility:visible}
-  .project:hover .preview svg {transform:translateY(-98%) scale(1) rotate(-4deg)}
+  .preview>svg,.site-thumbnail {width:100%;transform:translateY(-80%) scale(.92);transition:transform .35s cubic-bezier(.2,.84,.25,1);box-shadow:0 12px 30px #16100824}
+  .project:is(:hover,:focus-visible)+.preview {opacity:1;visibility:visible}
+  .project:is(:hover,:focus-visible)+.preview>* {transform:translateY(-98%) scale(1) rotate(-4deg)}
   #ind-project-index .story-line {width:62%}
   .project p {max-width:34em}
 }
@@ -396,6 +383,7 @@ h1 {
 @keyframes wave {to{transform:scaleY(.42)}}
 
 @media (max-width:980px) {
+  .workflow {grid-template-columns:1fr 1fr;gap:22px 6%}
   .wrap {width:88%}
   .bar nav {gap:18px}
   .bar {padding-inline:4%}
@@ -404,7 +392,6 @@ h1 {
   .journey {--rail:68px}
   .companies article {grid-template-columns:34% 1fr}
   .company-title {gap:10px}
-  .ind-stage-panel {gap:4%}
   .bio {gap:4%}
   .bio h2 {font-size:5.5vw}
 }
@@ -429,23 +416,26 @@ h1 {
   .prose {padding-top:26px;max-width:34em}
   .companies article {display:block}
   .role {margin-top:16px}
-  .ind-stage-panel {display:block;padding-top:26px}
-  .ind-stage-diagram {margin-top:22px}
-  .ind-stage-node span {margin-bottom:5px}
-  .ind-workflow-tabs svg {display:none}
   .hud {font-size:10px}
 }
 @media (hover:none),(max-width:820px) {
-  .project {grid-template-columns:1fr auto;gap:8px 16px;align-items:center}
+  .project {grid-template-columns:1fr auto;align-items:center}
   .project .stop-number {display:none}
   .project .kind {grid-column:1;grid-row:1}
   .project>div {grid-row:2;grid-column:1}
-  .project>.pixel {grid-column:2;grid-row:1/3;width:21px;height:21px}
-  .preview {display:block;position:static;grid-row:3;grid-column:1/-1;opacity:1;visibility:visible;translate:none;margin-top:8px}
-  .preview svg {width:clamp(146px,40vw,240px);transform:none;box-shadow:none}
-  .source {margin-left:0}
+  .project>.pixel {grid-column:2;grid-row:1/3}
+  .projects li {display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 16px;padding:16px 0}
+  .project {grid-column:1;gap:4px 12px;padding:0}
+  .project:after {content:"";position:absolute;inset:0}
+  .preview {display:block;grid-column:2;grid-row:1/3}
+  .source {position:relative;grid-column:1;margin:8px 0 0}
+  .preview>svg,.site-thumbnail {width:clamp(130px,28vw,220px);transform:none;box-shadow:none}
+  .project>.pixel {height:18px;width:18px}
+  .project h3 {font-size:24px}
 }
 @media (max-width:600px) {
+  .workflow {grid-template-columns:1fr;gap:18px}
+  .workflow p {margin:3px 0 0 30px}
   .headshot {width:clamp(90px,16svh,126px);margin-bottom:18px}
   :root {--bar:64px}
   .bar {padding-inline:5% 3%}
@@ -491,11 +481,12 @@ h1 {
   .role h4 {font-size:17px}
   .role p {font-size:16px}
   .role .place {font-size:11px}
-  .ind-workflow-tabs button {font-size:14px}
-  .ind-stage-node {font:13px/1.4 var(--sans)}
-  .ind-stage-copy h3 {font-size:21px}
-  .project {padding-block:28px}
-  .source {margin-top:-12px}
+  .projects li {display:block}
+  .preview {float:none;width:fit-content;margin-top:12px}
+  .preview>svg,.site-thumbnail {width:clamp(138px,43vw,198px)}
+  .project p {font-size:15px;line-height:1.45}
+  .projects li:has(.source) .preview {display:inline-block;vertical-align:middle}
+  .source {display:inline-flex;margin:0 0 0 16px;vertical-align:middle}
 }
 @media(max-width:370px) {
   .bar button {width:30px}
@@ -504,7 +495,6 @@ h1 {
   .actions {gap:10px}
   .cta {gap:5px;padding-inline:10px}
   .socials {gap:0}
-  .ind-workflow-tabs button {font-size:12px}
   .hud>a {font-size:0;margin-right:4px}
   .hud {font-size:9px}
 }
