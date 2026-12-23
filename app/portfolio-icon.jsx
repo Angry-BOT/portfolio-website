@@ -1,7 +1,5 @@
 const marks = {
   history: <><path d="M3 4v5h5M3.5 9a9 9 0 1 1 0 6"/><path d="M12 7v5l3 2"/></>,
-  heart: <path fill="currentColor" stroke="none" d="M12 21 3.9 13a5.3 5.3 0 0 1 7.5-7.5l.6.6.6-.6a5.3 5.3 0 0 1 7.5 7.5L12 21Z" />,
-  briefcase: <><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M3 12h18m-11 0v2h4v-2" /></>,
   harness: <><path d="m8 6-5 6 5 6m8-12 5 6-5 6M13.5 4l-3 16" /></>,
   architecture: <><rect x="9" y="3" width="6" height="5" rx="1" /><rect x="3" y="16" width="7" height="5" rx="1" /><rect x="14" y="16" width="7" height="5" rx="1" /><path d="M12 8v4m-5.5 4v-4h11v4" /></>,
   review: <><circle cx="8" cy="7" r="3" /><path d="M2.5 19v-2a4 4 0 0 1 4-4h3a4 4 0 0 1 4 4v2m2-6 2 2 4-5" /></>,
@@ -14,7 +12,6 @@ const marks = {
   github: <><path d="M9 19c-3.5 1-3.5-1.8-5-2.2M15 21v-3.1c0-.8.3-1.4.7-1.9 2.4-.3 4.8-1.2 4.8-5.3a4.2 4.2 0 0 0-1.1-2.9c.1-.3.5-1.5-.2-2.8 0 0-1-.3-3 1.1a11 11 0 0 0-5.4 0c-2-1.4-3-1.1-3-1.1-.7 1.3-.3 2.5-.2 2.8a4.2 4.2 0 0 0-1.1 2.9c0 4 2.4 5 4.8 5.3.4.5.7 1.1.7 1.9V21" /></>,
   linkedin: <><path d="M5.5 9.5V20m5-10.5V20m0-6.5c0-2.2 1.4-4 3.8-4 2.5 0 4.2 1.7 4.2 4.2V20" /><circle cx="5.5" cy="5.5" r="1" /></>,
   email: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></>,
-  document: <><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6" /></>,
   microphone: <><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M5.5 11v1a6.5 6.5 0 0 0 13 0v-1M12 18.5V22m-3 0h6" /></>,
   sensor: <><path d="M4 19h16M5 14l4-4 4 2 6-6M15 6h4v4" /></>,
 };
