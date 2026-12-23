@@ -1,0 +1,31 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+
+if (!process.argv.includes("--verify-only")) {
+  const next = createRequire(import.meta.url).resolve("next/dist/bin/next");
+  const build = spawnSync(process.execPath, [next, "build"], {
+    env: { ...process.env, PORTFOLIO_STATIC_EXPORT: "true" },
+    stdio: "inherit",
+  });
+  if (build.error) throw build.error;
+  if (build.status !== 0) process.exit(build.status ?? 1);
+}
+
+// Inspect rendered markup without matching serialized React data.
+const html = readFileSync("out/index.html", "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+assert.match(html, /<h1\b/);
+const nav = html.match(/<nav\b[^>]*>[\s\S]*?<\/nav>/)?.[0];
+assert.ok(nav?.includes('href="#'), "Missing portfolio navigation");
+const ids = new Set(Array.from(html.matchAll(/\sid="([^"]+)"/g), match => match[1]));
+const assets = new Set();
+for (const [, url] of html.matchAll(/\s(?:href|src)="([^"]+)"/g)) {
+  if (url.startsWith("#") && url.length > 1) {
+    assert.ok(ids.has(url.slice(1)), `Broken anchor ${url}`);
+  }
+  if (/^\/(?:portfolio|fonts|_next\/static)\//.test(url)) assets.add(url.split(/[?#]/)[0]);
+}
+assert.ok(assets.size, "No local assets found");
+for (const path of assets) assert.ok(existsSync("out" + decodeURIComponent(path)), `Missing ${path}`);
+console.log(`Verified exported heading, navigation, anchors and ${assets.size} local assets.`);
