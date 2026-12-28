@@ -1,3 +1,6 @@
+import { Fragment } from "react";
+import CompanyName from "./company-name";
+import { siteUrl, description, portrait } from "./profile";
 import Horizon from "./horizon";
 import HeroPortrait from "./hero-portrait";
 import ProjectPreview from "./project-preview";
@@ -20,7 +23,7 @@ const contactLinks = [
 
 const employers = [
   {
-    id: "tmus", year: "Dec ’25", company: "TMUS Global Solutions", role: "Senior Software Engineer · EDX AI Team",
+    id: "tmus", year: "Dec ’25", company: "T-Mobile US", role: "Senior Software Engineer · EDX AI Team",
     dates: "Dec 2025–present",
     description: <>I led development of T-Crawl, an autonomous QA agent for T-Mobile. Testers describe a flow on web, iOS, or Android. T-Crawl explores it and reports bugs for human review. Teams found bugs <strong>42% faster</strong> after production releases.</>,
   },
@@ -85,11 +88,14 @@ function TypeLine({ children, start }) {
   ))}</span>;
 }
 
+function HeadingWords({ text }) {
+  return text.split(" ").map((word, i) => <Fragment key={i}>
+    {i > 0 && " "}<span className="mask"><span>{word}</span></span>
+  </Fragment>);
+}
+
 function Heading({ lead, end }) {
-  return <h2 aria-label={lead + " " + end}>
-    {lead.split(" ").map(word => <span className="mask" key={word}><span>{word}</span></span>)}{" "}
-    <em>{end.split(" ").map(word => <span className="mask" key={word}><span>{word}</span></span>)}</em>
-  </h2>;
+  return <h2><HeadingWords text={lead} />{" "}<em><HeadingWords text={end} /></em></h2>;
 }
 
 function Hero() {
@@ -97,11 +103,11 @@ function Hero() {
     <div className="wrap intro">
       <HeroPortrait />
       <RoleLabel />
-      <h1 id="intro" aria-label="Software for real workflows.">
-        <TypeLine start={0}>Software for</TypeLine>
-        <TypeLine start={10}>real workflows.</TypeLine>
+      <h1 id="intro" aria-label="I build agents that get things done.">
+        <TypeLine start={0}>I build agents that</TypeLine>{" "}
+        <TypeLine start={19}>get things done.</TypeLine>
       </h1>
-      <p>I’m <strong>Shailesh Das</strong>. I build products and AI agents that help people see what went wrong and decide what to do next.</p>
+      <p>Hey, I’m <strong>Shailesh Das</strong>, an AI Engineer based in Hyderabad, India. I build AI agents, design scalable systems, and create agentic workflows that make everyday work a little easier.</p>
       <div className="actions">
         <a className="cta" href="#ind-project-index">Explore my work <span aria-hidden="true">↘</span></a>
         <Socials />
@@ -129,12 +135,15 @@ function About() {
     <div className="bio" id="about">
       <div>
         <Level number="01">About</Level>
-        <Heading lead="I like to know" end="why things work." />
+        <Heading lead="Curious by nature." end="Engineer by choice." />
         <div className="portrait" aria-hidden="true"><img src="/portfolio/avatar.svg" width="68" height="68" alt="" /><i /></div>
       </div>
       <div className="prose" data-enter>
-        <p>Curiosity took me from payroll and creator tools to post-release QA. Outside work, I <mark>reverse engineer software</mark>, play games, and build connected devices.</p>
-        <p>With AI agents, I ask two questions. <mark>What did the system do?</mark> <mark>Can someone else check the evidence?</mark> At TMUS Global Solutions, I led development of <a href="#ind-company-tmus">T-Crawl</a> to help teams do just that.</p>
+        <p>I’ve always been the kind of person who wants to know what happens under the hood. Whether it’s reverse engineering an application or figuring out why an AI agent made a particular decision, curiosity is what keeps me building.</p>
+        <p>Over the past six years, I’ve worked across enterprise payroll, influencer marketing, and AI-powered automation. For the last two, my focus has been on <mark>AI agents, agentic workflows, and system design.</mark></p>
+        <p>At <CompanyName>T-Mobile US</CompanyName>, I led the development of <a href="#ind-company-tmus">T-Crawl</a>, an autonomous QA agent that helped teams discover bugs <mark>42% faster</mark> after production releases.</p>
+        <p><mark>Claude Code and Codex</mark> are part of my everyday engineering toolkit. I enjoy experimenting with how AI can help me think through architecture, write code, and challenge my own assumptions.</p>
+        <p>Outside work, I’m usually gaming, tinkering with AI-enabled IoT devices, or exploring a new technology that caught my attention.</p>
       </div>
     </div>
     <h3 className="eyebrow ruled" data-enter>
@@ -171,7 +180,7 @@ function Experience() {
         <article key={id} id={"ind-company-" + id} tabIndex={-1}>
           <div className="company-title">
             <EmployerMark id={id} />
-            <h3><a href={"#ind-company-" + id}>{company}</a></h3>
+            <h3>{id === "tmus" ? <CompanyName>{company}</CompanyName> : <a href={"#ind-company-" + id}>{company}</a>}</h3>
           </div>
           <div className="role">
             {earlier && <><h4>Internships</h4><p className="place">Apr 2020–Jun 2021</p><p>{earlier}</p></>}
@@ -243,8 +252,34 @@ function Contact() {
   </footer>;
 }
 
+const profile = {
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  url: siteUrl,
+  mainEntity: {
+    "@type": "Person",
+    name: "Shailesh Das",
+    jobTitle: "AI Engineer",
+    description,
+    url: siteUrl,
+    image: portrait,
+    homeLocation: { "@type": "Place", name: "Hyderabad, India" },
+    sameAs: contactLinks.filter(link => link.href.startsWith("https:")).map(link => link.href),
+    knowsAbout: ["AI agents", "Agentic workflows", "System design", "Claude Code", "Codex", "Test automation"],
+    worksFor: {
+      "@type": "Organization",
+      name: "TMUS Global Solutions",
+      parentOrganization: { "@type": "Organization", name: "T-Mobile US" },
+    },
+  },
+  mentions: projects.map(({ name, result, href }) => ({
+    "@type": "CreativeWork", name, description: result, url: href,
+  })),
+};
+
 export default function PortfolioPage() {
   return <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(profile).replace(/</g, "\\u003c") }} />
     <Controls />
     <main>
       <Hero />

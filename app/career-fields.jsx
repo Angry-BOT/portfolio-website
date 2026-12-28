@@ -48,7 +48,7 @@ function CareerItems({ items }) {
 function Reel({ value }) {
   return <span className="reel">
     <span className="sr-only">{value}</span>
-    <span aria-hidden="true">{Array.from({length: value+1}, (_,i)=><span key={i}>{i}</span>)}</span>
+    <span aria-hidden="true">{Array.from({length: value+1}, (_,i)=><span key={i} data-digit={i} />)}</span>
   </span>;
 }
 

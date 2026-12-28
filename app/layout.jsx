@@ -1,16 +1,18 @@
 import "./portfolio.css";
 import "./fonts.css";
 import { initializeTheme } from "./theme-preference";
+import { siteUrl, description, portrait } from "./profile";
+
+const title = "Shailesh Das | AI Engineer – AI Agents & System Design";
+const images = [{ url: portrait, alt: "Shailesh Das", width: 200, height: 200 }];
 
 export const metadata = {
-  title: "Shailesh Das | Software Engineer",
-  description:
-    "Shailesh Das builds products and AI agents for real workflows. Explore his engineering work, experience, and projects.",
-  openGraph: {
-    type: "website",
-    title: "Shailesh Das | Software Engineer",
-    description: "Selected projects, engineering experience, and ways to get in touch.",
-  },
+  title,
+  description,
+  authors: [{ name: "Shailesh Das" }],
+  alternates: { canonical: siteUrl, types: { "text/plain": "/llms.txt" } },
+  openGraph: { type: "profile", url: siteUrl, title, description, images },
+  twitter: { card: "summary", title, description, images },
 };
 
 export default function RootLayout({ children }) {
