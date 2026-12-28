@@ -14,7 +14,8 @@ if (!process.argv.includes("--verify-only")) {
 }
 
 // Inspect rendered markup without matching serialized React data.
-const html = readFileSync("out/index.html", "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+const source = readFileSync("out/index.html", "utf8");
+const html = source.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
 assert.match(html, /<h1\b/);
 const nav = html.match(/<nav\b[^>]*>[\s\S]*?<\/nav>/)?.[0];
 assert.ok(nav?.includes('href="#'), "Missing portfolio navigation");
@@ -29,3 +30,17 @@ for (const [, url] of html.matchAll(/\s(?:href|src)="([^"]+)"/g)) {
 assert.ok(assets.size, "No local assets found");
 for (const path of assets) assert.ok(existsSync("out" + decodeURIComponent(path)), `Missing ${path}`);
 console.log(`Verified exported heading, navigation, anchors and ${assets.size} local assets.`);
+
+const profile = JSON.parse(source.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1]);
+assert.equal(profile["@type"], "ProfilePage");
+assert.equal(profile.mainEntity["@type"], "Person");
+assert.equal(profile.mainEntity.jobTitle, "AI Engineer");
+assert.ok(html.includes('rel="canonical" href="' + profile.url + '"'));
+assert.ok(readFileSync("out/sitemap.xml", "utf8").includes("<loc>" + profile.url + "</loc>"));
+assert.ok(readFileSync("out/robots.txt", "utf8").includes("Sitemap: " + profile.url + "sitemap.xml"));
+const guide = readFileSync("out/llms.txt", "utf8");
+assert.ok(guide.includes(profile.mainEntity.name));
+for (const [, id] of guide.matchAll(/\(https?:\/\/[^)]+#([^)]+)\)/g)) {
+  assert.ok(ids.has(id), "Broken llms.txt anchor #" + id);
+}
+console.log("Verified profile data, canonical URL, sitemap, robots.txt and llms.txt.");

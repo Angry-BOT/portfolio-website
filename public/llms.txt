@@ -1,0 +1,23 @@
+# Shailesh Das | AI Engineer
+
+> AI Engineer in Hyderabad, India, with 6+ years in engineering, including 2+ years in AI. Shailesh builds AI agents and designs systems for agentic workflows.
+
+## Portfolio
+
+- [About Shailesh](https://shaileshdas.online/#ind-about): System design, test automation and human review. Tools include Claude Code, Codex, Claude Agent SDK, LangChain, LangGraph and Kubernetes.
+- [T-Mobile US](https://shaileshdas.online/#ind-company-tmus): At TMUS Global Solutions, a subsidiary of T-Mobile US, Shailesh led development of T-Crawl. The autonomous QA agent helped teams find bugs 42% faster after production releases.
+- [Career history](https://shaileshdas.online/#experience): Roles at HighRadius, ADP, Meltwater and TMUS Global Solutions.
+- [Engineering workflow](https://shaileshdas.online/#skills): Scoping, prototyping, verification and rollout.
+
+## Selected projects
+
+- [Shaka Design Lab](https://shakadesignlab.com/): Interior design studio portfolio.
+- [Krackjack](https://github.com/Angry-BOT/krackjack_ui): Interview practice with live transcription and AI responses.
+- [Simple RAG App](https://github.com/Angry-BOT/simple-rag-app): Document Q&A with citations.
+- [Nordetect](https://github.com/Angry-BOT/nordetect-app): Agricultural IoT monitoring and nitrogen trend analysis.
+
+## Contact
+
+- [Portfolio contact](https://shaileshdas.online/#ind-contact)
+- [GitHub](https://github.com/Angry-BOT)
+- [LinkedIn](https://in.linkedin.com/in/shaileshdas12)
