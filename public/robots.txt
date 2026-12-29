@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://shaileshdas.online/sitemap.xml
+Sitemap: https://shailesh-das.netlify.app/sitemap.xml
