@@ -4,10 +4,10 @@
 
 ## Portfolio
 
-- [About Shailesh](https://shaileshdas.online/#ind-about): System design, test automation and human review. Tools include Claude Code, Codex, Claude Agent SDK, LangChain, LangGraph and Kubernetes.
-- [T-Mobile US](https://shaileshdas.online/#ind-company-tmus): At TMUS Global Solutions, a subsidiary of T-Mobile US, Shailesh led development of T-Crawl. The autonomous QA agent helped teams find bugs 42% faster after production releases.
-- [Career history](https://shaileshdas.online/#experience): Roles at HighRadius, ADP, Meltwater and TMUS Global Solutions.
-- [Engineering workflow](https://shaileshdas.online/#skills): Scoping, prototyping, verification and rollout.
+- [About Shailesh](https://shailesh-das.netlify.app/#ind-about): System design, test automation and human review. Tools include Claude Code, Codex, Claude Agent SDK, LangChain, LangGraph and Kubernetes.
+- [T-Mobile US](https://shailesh-das.netlify.app/#ind-company-tmus): At TMUS Global Solutions, a subsidiary of T-Mobile US, Shailesh led development of T-Crawl. The autonomous QA agent helped teams find bugs 42% faster after production releases.
+- [Career history](https://shailesh-das.netlify.app/#experience): Roles at HighRadius, ADP, Meltwater and TMUS Global Solutions.
+- [Engineering workflow](https://shailesh-das.netlify.app/#skills): Scoping, prototyping, verification and rollout.
 
 ## Selected projects
 
@@ -18,6 +18,6 @@
 
 ## Contact
 
-- [Portfolio contact](https://shaileshdas.online/#ind-contact)
+- [Portfolio contact](https://shailesh-das.netlify.app/#ind-contact)
 - [GitHub](https://github.com/Angry-BOT)
 - [LinkedIn](https://in.linkedin.com/in/shaileshdas12)

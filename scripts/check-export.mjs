@@ -36,11 +36,25 @@ assert.equal(profile["@type"], "ProfilePage");
 assert.equal(profile.mainEntity["@type"], "Person");
 assert.equal(profile.mainEntity.jobTitle, "AI Engineer");
 assert.ok(html.includes('rel="canonical" href="' + profile.url + '"'));
+assert.equal(profile.mainEntity.url, profile.url);
+const metaTags = html.match(/<meta\b[^>]*>/g) ?? [];
+for (const [attribute, name, value] of [
+  ["property", "og:url", profile.url],
+  ["property", "og:image", profile.mainEntity.image],
+  ["name", "twitter:image", profile.mainEntity.image],
+]) {
+  assert.ok(metaTags.some(tag => tag.includes(attribute + '="' + name + '"') &&
+    tag.includes('content="' + value + '"')), "Missing or inconsistent " + name);
+}
+const socialImage = new URL(profile.mainEntity.image);
+assert.equal(socialImage.origin, new URL(profile.url).origin);
+assert.ok(existsSync("out" + decodeURIComponent(socialImage.pathname)), "Missing social-card image");
 assert.ok(readFileSync("out/sitemap.xml", "utf8").includes("<loc>" + profile.url + "</loc>"));
 assert.ok(readFileSync("out/robots.txt", "utf8").includes("Sitemap: " + profile.url + "sitemap.xml"));
 const guide = readFileSync("out/llms.txt", "utf8");
 assert.ok(guide.includes(profile.mainEntity.name));
-for (const [, id] of guide.matchAll(/\(https?:\/\/[^)]+#([^)]+)\)/g)) {
+for (const [, url, id] of guide.matchAll(/\((https?:\/\/[^)#]+)#([^)]+)\)/g)) {
+  assert.equal(url, profile.url, "Inconsistent llms.txt URL " + url);
   assert.ok(ids.has(id), "Broken llms.txt anchor #" + id);
 }
 console.log("Verified profile data, canonical URL, sitemap, robots.txt and llms.txt.");
